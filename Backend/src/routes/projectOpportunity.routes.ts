@@ -1,0 +1,22 @@
+import { Router } from "express";
+import { authMiddleware } from "../middleware/auth.middleware";
+import { adminMiddleware } from "../middleware/admin.middleware";
+import { asyncHandler } from "../utils/asyncHandler";
+import { getOpportunityDashboard, listProjectOpportunities, submitProjectOpportunity, getProjectOpportunity, reviewProjectOpportunity, updateProjectOpportunitySales, importProjectOpportunityCsv, getOpportunityCapabilities, updateOpportunityCapabilities, previewOpportunityScore, listOpportunityConnectors, updateOpportunityConnector, triggerOpportunityCollection } from "../controllers/projectOpportunity.controller";
+
+const router = Router();
+router.use(authMiddleware, adminMiddleware);
+router.get("/dashboard", asyncHandler(getOpportunityDashboard));
+router.get("/", asyncHandler(listProjectOpportunities));
+router.post("/", asyncHandler(submitProjectOpportunity));
+router.post("/import-csv", asyncHandler(importProjectOpportunityCsv));
+router.get("/capabilities", asyncHandler(getOpportunityCapabilities));
+router.patch("/capabilities", asyncHandler(updateOpportunityCapabilities));
+router.post("/score-preview", asyncHandler(previewOpportunityScore));
+router.get("/connectors", asyncHandler(listOpportunityConnectors));
+router.patch("/connectors/:code", asyncHandler(updateOpportunityConnector));
+router.post("/collect", asyncHandler(triggerOpportunityCollection));
+router.get("/:id", asyncHandler(getProjectOpportunity));
+router.patch("/:id/review", asyncHandler(reviewProjectOpportunity));
+router.patch("/:id/pipeline", asyncHandler(updateProjectOpportunitySales));
+export default router;

@@ -1,0 +1,38 @@
+{
+  "name": "aeterna-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "nodemon --watch src/app.ts --watch src/server.ts --watch src/controllers --watch src/routes --watch src/middleware --ext ts,json --exec tsx src/server.ts",
+    "worker:dev": "nodemon --watch src/workers --watch src/queues --watch src/integrations --watch src/services --watch src/models --watch src/constants --ext ts,json --exec tsx src/workers/index.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "worker:start": "node dist/workers/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "bullmq": "^6.7.11",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "ioredis": "^6.1.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.11",
+    "nodemon": "^3.1.14",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

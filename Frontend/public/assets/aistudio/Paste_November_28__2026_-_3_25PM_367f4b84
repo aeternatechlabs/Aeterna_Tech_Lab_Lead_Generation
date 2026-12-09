@@ -1,0 +1,1143 @@
+# AETERNA TECH LABS — COMPLETE WEBSITE UI DESIGN & DEVELOPMENT PROMPT
+
+## 1. Project Overview
+
+Build a complete, modern, premium, colourful, and professional website UI for **Aeterna Tech Labs** from scratch.
+
+Aeterna Tech Labs is a technology and digital solutions company focused on website development, mobile application development, digital solutions, and helping businesses establish a strong online presence.
+
+The project consists of two separate interfaces:
+
+1. **Public Company Website** — accessible to everyone without login or registration.
+2. **Private Admin Dashboard** — accessible only to authorised administrators.
+
+The goal is to create a visually impressive digital agency website with a professional CRM-style admin dashboard.
+
+Do not create a basic template or generic AI-generated website. Think like an experienced UI/UX designer and create a distinctive, polished design.
+
+---
+
+# 2. Brand Identity and Colour System
+
+Use the following three colours as the primary brand identity throughout the entire application.
+
+### Primary Brand Colours
+
+- **Sage Green:** `#9CAF88`
+- **Warm Ivory:** `#F7F5EF`
+- **Coral Red:** `#E8412C`
+
+These three colours must be the foundation of the entire UI.
+
+### Colour Usage
+
+**Warm Ivory — Primary Background**
+- Main website background.
+- Content section backgrounds.
+- Soft neutral surfaces.
+- Form backgrounds and selected panels.
+
+**Sage Green — Main Brand Accent**
+- Navigation highlights.
+- Service section backgrounds.
+- Secondary buttons.
+- Icons and decorative elements.
+- Process timeline.
+- Selected dashboard elements.
+- Subtle background panels.
+
+**Coral Red — Strong Accent**
+- Primary call-to-action buttons.
+- Important action links.
+- Active highlights.
+- Notifications and selected status indicators.
+- Small decorative elements and visual emphasis.
+
+### Make the Website More Colourful
+
+Do not use these colours only as tiny accents.
+
+Use them more visibly and creatively across the website:
+
+- Create alternating Sage Green and Warm Ivory section backgrounds.
+- Use Coral Red for selected buttons, highlights, labels, and important visual elements.
+- Use different light and dark tonal variations of the three brand colours.
+- Create colourful section compositions and attractive background shapes.
+- Use colour combinations to distinguish different sections.
+- Make service illustrations and icons visually interesting using the brand palette.
+- Add carefully controlled gradients using only the three brand colours and their tonal variations.
+- Use coloured borders, soft shadows, tinted surfaces, and subtle decorative patterns.
+
+Maintain sufficient text contrast and accessibility.
+
+### Colour Balance
+
+The website should feel colourful, but not overwhelming.
+
+Use Warm Ivory as the visual foundation, Sage Green as the dominant supporting colour, and Coral Red as the high-impact accent.
+
+Do not introduce unrelated bright colours such as neon blue, purple, or fluorescent green.
+
+Dark charcoal and neutral grey may be used for text, borders, and contrast.
+
+---
+
+# 3. Overall UI/UX Design Direction
+
+Create a premium digital agency design with:
+
+- Modern and attractive typography.
+- Strong visual hierarchy.
+- Creative section layouts.
+- Colourful but balanced backgrounds.
+- High-quality professional photography.
+- Custom 2D illustrations and SVG graphics.
+- Beautifully designed buttons and navigation.
+- Subtle animations and transitions.
+- Consistent spacing and alignment.
+- Well-designed forms and interactive components.
+- Professional hover effects and micro-interactions.
+
+Avoid making every section look identical.
+
+Use different layout compositions for different sections while maintaining a consistent brand identity.
+
+The design should feel like a real professional technology company website, not a basic landing page or an automatically generated template.
+
+---
+
+# 4. Strict 3D Restriction
+
+**Do not use 3D anywhere in this project.**
+
+The entire website and admin dashboard must use 2D visual elements only.
+
+Do not use:
+
+- 3D models.
+- 3D laptop or mobile models.
+- Spline embeds.
+- Three.js or WebGL 3D scenes.
+- 3D characters.
+- 3D animated objects.
+- 3D workspace illustrations.
+
+Instead, use:
+
+- Professional photography.
+- Custom 2D illustrations.
+- SVG graphics.
+- Lottie animations where appropriate.
+- CSS animations.
+- Lucide icons.
+- Creative typography.
+- Flat and layered illustrations.
+
+This restriction applies to every page and section.
+
+---
+
+# 5. Public Website — No Authentication
+
+The public website must be accessible without login or registration.
+
+### Public Navigation
+
+Create exactly these four navigation links:
+
+1. Home
+2. Our Services
+3. Career
+4. Reach Us
+
+Include the Aeterna Tech Labs logo and a prominent Contact Us button.
+
+The navbar should be responsive, attractive, and sticky where appropriate.
+
+Do not add public login or signup buttons.
+
+---
+
+# 6. Home Page
+
+Create an impressive home page with the following sections in the given order.
+
+## A. Hero Section
+
+Create a visually striking hero section that immediately communicates what Aeterna Tech Labs does.
+
+Suggested headline:
+
+**Building Digital Experiences That Move Businesses Forward.**
+
+Supporting text:
+
+We create modern websites, mobile applications, and digital solutions that help businesses grow, connect with customers, and build a stronger digital presence.
+
+Buttons:
+
+- Explore Our Services
+- Contact Us
+
+Design requirements:
+
+- Use a large, attractive headline with carefully selected typography.
+- Include a colourful 2D illustration or relevant professional technology/workspace photography.
+- Use Sage Green, Warm Ivory, and Coral Red creatively.
+- Add subtle animated decorative elements.
+- Create a strong visual composition with text and visuals.
+- Make the hero section full width.
+- Ensure the CTA buttons are clearly visible.
+
+Do not use 3D graphics.
+
+## B. About Aeterna Tech Labs
+
+Add a short introduction about the company.
+
+Suggested heading:
+
+**Turning Ideas Into Digital Solutions**
+
+Suggested description:
+
+At Aeterna Tech Labs, we help businesses transform their ideas into meaningful digital experiences. From designing responsive websites to developing mobile applications and scalable digital platforms, we focus on creating solutions that combine functionality, performance, and great user experiences.
+
+Design requirements:
+
+- Use an attractive two-column layout.
+- Include relevant workplace, team, or technology photography.
+- Use a colourful background composition.
+- Keep the text readable and concise.
+
+## C. Our Services
+
+Display exactly these five services. Do not add any additional services.
+
+### 01. Mobile App Development
+
+Build modern, user-friendly mobile applications designed to provide smooth performance and engaging experiences across mobile devices.
+
+### 02. Responsive Web Design
+
+Create responsive websites that adapt seamlessly to desktops, tablets, and smartphones, ensuring a consistent user experience on every screen.
+
+### 03. E-Commerce Development
+
+Develop secure and scalable e-commerce websites with product management, shopping carts, payment integration, and smooth checkout experiences.
+
+### 04. CMS Development
+
+Build easy-to-manage content management systems that allow businesses to update website content, images, pages, and other information without technical knowledge.
+
+### 05. Web Design
+
+Design visually appealing, professional, and user-friendly websites that reflect each business's brand identity and create a strong online presence.
+
+### Services UI Requirements
+
+- Display all five services in a colourful, premium layout.
+- Use relevant Lucide icons or custom 2D illustrations.
+- Give each service a distinct visual treatment while maintaining consistency.
+- Use a combination of Sage Green, Coral Red, and Warm Ivory.
+- Include a short description and an Enquire Now button for each service.
+- Add attractive hover interactions.
+- Avoid five identical plain white cards.
+- Use alternating backgrounds, coloured icon containers, and creative compositions.
+- Ensure the design looks polished on desktop and mobile.
+
+The Enquire Now button should navigate to Reach Us and preselect the relevant service in the enquiry form where possible.
+
+## D. How Is It Going? — Development Process
+
+Add a dedicated section titled:
+
+**How Is It Going?**
+
+Introduction:
+
+Our website design and development process is focused on turning your business requirements into a professional, user-friendly website. We follow a structured approach that includes understanding your goals, planning the website structure, creating the design, developing the required features, and testing everything before launch. From the initial discussion to the final website launch, we focus on quality, performance, mobile responsiveness, and a smooth user experience to help your business build a strong online presence.
+
+### Five Development Steps
+
+**01 — Info Gathering**
+
+We understand your business, goals, target audience, and project requirements to establish a clear direction.
+
+**02 — Planning**
+
+We plan the website structure, features, content flow, and project timeline to create a clear development roadmap.
+
+**03 — Design**
+
+We create a professional and user-friendly design that reflects your brand identity and provides an intuitive experience.
+
+**04 — Development**
+
+We transform the approved design into a functional website or application with the required features and responsive layouts.
+
+**05 — Testing & Launch**
+
+We test functionality, performance, responsiveness, and compatibility, fix issues, and prepare the final project for launch.
+
+### Special Visual Design for This Section Only
+
+Make this section visually distinctive with a professional 2D animated illustration.
+
+Illustration concept:
+
+- A laptop displaying a website interface.
+- A smartphone displaying a responsive website.
+- Floating UI components and website wireframes.
+- Design elements and code symbols.
+- Small visual elements representing planning, development, and launching.
+
+### Animation Behaviour
+
+- Info Gathering: Animate idea, document, and message icons.
+- Planning: Show wireframes and connected layout elements appearing.
+- Design: Animate website components and design elements onto the laptop screen.
+- Development: Show code symbols and interface elements coming together.
+- Testing & Launch: Show a success checkmark and subtle launch animation.
+
+### Layout
+
+**Desktop:**
+- Use a two-column layout.
+- Left: Heading and introduction.
+- Right: Large 2D animated illustration.
+- Display the five steps in a connected horizontal timeline below or alongside the introduction.
+
+**Mobile:**
+- Stack the illustration and text vertically.
+- Convert the five steps into a vertical timeline.
+- Ensure the illustration is not cropped.
+
+### Animation Requirements
+
+- Use smooth, lightweight CSS, SVG, or Lottie animations.
+- Use scroll-triggered highlighting for the five steps.
+- Add subtle floating motion.
+- Respect reduced-motion accessibility preferences.
+
+Important: This is the only section that needs the dedicated animated development-process illustration. Do not add a similar process illustration to other sections.
+
+## E. Why Choose Aeterna Tech Labs?
+
+Create an attractive section explaining the company's strengths.
+
+Use these points:
+
+- User-Focused Design
+- Responsive Development
+- Performance and Quality
+- Scalable Solutions
+- Modern Technologies
+- Dedicated Support
+
+Design requirements:
+
+- Use a colourful layout with icons.
+- Use a combination of Sage Green and Warm Ivory backgrounds.
+- Highlight important points with Coral Red.
+- Avoid unnecessary lengthy descriptions.
+
+## F. Contact Call-to-Action
+
+Create an attractive full-width CTA section.
+
+Suggested heading:
+
+**Have an Idea? Let's Build Something Great Together.**
+
+Supporting text:
+
+Let's discuss your business requirements and find the right digital solution for your goals.
+
+Button:
+
+**Start Your Project**
+
+Navigate the button to Reach Us.
+
+## G. Footer
+
+Include:
+
+- Aeterna Tech Labs logo.
+- Short company description.
+- Quick navigation links.
+- Our five services.
+- Contact information placeholders.
+- Social media links as configurable placeholders.
+- Copyright information.
+
+Use a visually rich footer with a dark charcoal or Sage Green background and appropriate text contrast.
+
+---
+
+# 7. Our Services Page
+
+Create a dedicated Our Services page using the same five services listed on the Home page.
+
+Do not introduce new services.
+
+### Page Layout
+
+- Attractive hero heading: **Our Services**
+- Short introduction.
+- Five detailed service sections.
+- Relevant 2D illustrations or professional photography.
+- Clear service descriptions.
+- Key features or benefits.
+- Enquiry CTA for each service.
+- Final contact CTA.
+
+Use alternating section layouts, colourful backgrounds, and attractive visual compositions.
+
+Each service should have its own visual identity.
+
+---
+
+# 8. Career Page
+
+Create a professional and attractive careers page.
+
+### Page Hero
+
+Heading:
+
+**Build Your Future With Aeterna Tech Labs**
+
+Supporting text:
+
+Join a team that believes in creativity, technology, collaboration, and building meaningful digital experiences.
+
+### Job Openings
+
+Create a job listing area containing:
+
+- Job title.
+- Department.
+- Employment type.
+- Location.
+- Short description.
+- Requirements.
+- Apply Now button.
+
+Use realistic sample job listings clearly marked as demonstration content until actual vacancies are added.
+
+### Application Form
+
+When a user selects Apply Now, show an application form with:
+
+- Full Name
+- Email Address
+- Phone Number
+- Position Applying For
+- Resume Upload
+- Additional Message
+
+Include:
+
+- Required-field validation.
+- File type and file size validation.
+- Submit button.
+- Loading state.
+- Success and error messages.
+
+The resume should be uploaded securely using backend file storage or an appropriate file-storage provider. Store the file reference and application details in MongoDB.
+
+Do not store uploaded files as ordinary raw binary fields in MongoDB by default.
+
+---
+
+# 9. Reach Us Page
+
+Create a professional contact page.
+
+### Hero Heading
+
+**Let's Talk About Your Next Project**
+
+Supporting text:
+
+Have a project in mind? Tell us about your requirements and our team will get in touch with you.
+
+### Contact Information
+
+Use configurable placeholders for:
+
+- Email Address
+- Phone Number
+- Office Address
+- Working Hours
+
+Do not invent real contact details.
+
+### Enquiry Form
+
+Fields:
+
+- Full Name
+- Email Address
+- Phone Number
+- Service Interested In
+- Project Budget (optional)
+- Message
+
+Service dropdown must contain exactly:
+
+- Mobile App Development
+- Responsive Web Design
+- E-Commerce Development
+- CMS Development
+- Web Design
+
+Include:
+
+- Form validation.
+- Required-field indicators.
+- Loading state.
+- Success and error feedback.
+- Clear submit button.
+
+Public enquiries should be saved to the backend and made available in the admin dashboard.
+
+---
+
+# 10. Private Admin Dashboard
+
+Create a separate private admin application.
+
+Only authorised administrators can access the dashboard.
+
+Admin login and registration must be separate from the public website.
+
+### Authentication
+
+Create:
+
+- Admin Login
+- Admin Registration
+- Forgot Password UI
+- Protected Admin Routes
+- Logout
+
+Registration should use an invitation or approval-based process. Do not allow unrestricted public admin registration.
+
+Use a professional CRM dashboard design with the same brand colours.
+
+### Admin Sidebar — Exactly Six Main Sections
+
+The sidebar must contain exactly these six main navigation items:
+
+1. Dashboard
+2. Organisations
+3. Meetings
+4. Calls
+5. Emails
+6. Settings
+
+Do not add separate main sidebar entries for Contacts, Research, AI Qualification, Active Requirements, Proposals, Reports, or CRM Handover.
+
+Those details should be organised inside the appropriate existing modules.
+
+Make the sidebar collapsible and responsive.
+
+---
+
+# 11. Admin Dashboard Modules
+
+## A. Dashboard
+
+Display key business metrics:
+
+- Total Organisations
+- Total Enquiries
+- Total Opportunities
+- Upcoming Meetings
+- Calls Made
+- Emails Sent
+
+Additional dashboard components:
+
+- Recent Activity
+- Upcoming Meetings
+- Recent Enquiries
+- Organisation Overview
+- Opportunity Summary
+- Activity Charts
+
+Use colourful but readable charts and metric cards.
+
+Do not overcrowd the dashboard.
+
+## B. Organisations
+
+This module is the central place for organisation discovery, research, verification, and management.
+
+Create four internal tabs:
+
+1. All Organisations
+2. Discover Organisations
+3. Source Directory
+4. Research Results
+
+### All Organisations
+
+Display:
+
+- Organisation Name
+- Organisation Type
+- Industry
+- Location
+- Website
+- Source
+- Verification Status
+- Actions
+
+Features:
+
+- Search organisations.
+- Filter by organisation type.
+- Filter by industry.
+- Filter by location.
+- Filter by verification status.
+- View organisation details.
+- Edit organisation information.
+- Archive organisations.
+- View related contacts.
+- View associated opportunities.
+- View research evidence.
+
+Organisation types may include:
+
+- Companies
+- Startups
+- Colleges
+- Universities
+- Institutions
+- Other relevant organisations
+
+### Discover Organisations
+
+Create an interface to discover organisations using configured data sources.
+
+Include:
+
+- Search field.
+- Source selector.
+- Organisation type filter.
+- Industry filter.
+- Location filter.
+- Search or Discover button.
+- Discovery results table.
+- Import and review actions.
+
+Display source provenance and collection information.
+
+### Source Directory
+
+Create a source management interface for the following sources:
+
+**Phase 1 — Initial Sources**
+- MCA
+- UGC
+- AICTE
+
+**Phase 2**
+- Startup India
+- GeM
+
+**Phase 3**
+- ZaubaCorp
+
+**Phase 4**
+- LinkedIn
+- Upwork
+- Freelancer.com
+
+Each source should display:
+
+- Source Name
+- Description
+- Data Category
+- Integration Status
+- Last Sync
+- Discover or Import Action
+
+Possible statuses:
+
+- Connected
+- Manual Import
+- Pending Setup
+- Not Connected
+
+Include CSV/Excel import UI.
+
+Do not assume all these sources have public APIs. Use official APIs, permitted open datasets, licensed access, and manual imports where appropriate. Do not implement unauthorised scraping or bypass access restrictions.
+
+### Research Results
+
+Display:
+
+- Organisation
+- Website
+- Source URL
+- Research Summary
+- Evidence
+- Collection Date
+- Verification Status
+- Confidence
+- Actions
+
+Distinguish verified facts from AI-generated suggestions or assumptions.
+
+## C. Meetings
+
+Create a professional meeting management interface.
+
+Include:
+
+- Upcoming Meetings
+- Completed Meetings
+- Cancelled Meetings
+- Calendar View
+- List View
+- Create Meeting
+- Reschedule Meeting
+- Cancel Meeting
+- Share Booking Availability
+
+Meeting records should display:
+
+- Prospect Name
+- Organisation
+- Date
+- Time
+- Duration
+- Assigned Team Member
+- Meeting Status
+- Google Calendar Sync Status
+
+### Google Calendar Integration
+
+Use multiple individual team-member calendars.
+
+Each team member should be able to connect their own Google Calendar using OAuth 2.0.
+
+The UI should support:
+
+- Connect Google Calendar.
+- View connection status.
+- Select an assigned team member.
+- Check the selected member's availability.
+- Display available booking slots.
+- Create meetings.
+- Reschedule meetings.
+- Cancel meetings.
+- Display synchronisation status.
+
+Use Google Calendar FreeBusy to check availability and Events API to create, update, and delete events.
+
+Recheck availability immediately before booking to prevent double bookings.
+
+Keep Google credentials and refresh tokens on the backend. Never expose secrets in the frontend.
+
+Show realistic integration placeholders if credentials and backend APIs are not configured.
+
+## D. Calls
+
+Create a custom calling management interface.
+
+Do not use TeleCRM as the calling interface.
+
+Include:
+
+- Call History
+- Incoming Calls
+- Outgoing Calls
+- Call Details
+- Follow-up Reminders
+- Call Notes
+
+Call records should display:
+
+- Contact Name
+- Organisation
+- Phone Number
+- Call Type
+- Date and Time
+- Duration
+- Call Status
+- Notes
+- Follow-up Date
+
+Create a dial pad and call control UI.
+
+Actual calls require an authorised telephony or SIP provider. Clearly separate UI demonstrations from real connected calling functionality.
+
+## E. Emails
+
+Create a professional email management interface.
+
+Include:
+
+- Compose Email
+- Email Templates
+- Sent Emails
+- Email History
+- Follow-up Emails
+- Delivery Status
+
+Email records should display:
+
+- Recipient
+- Organisation
+- Subject
+- Date
+- Delivery Status
+
+Include:
+
+- Rich or structured email composition.
+- Subject field.
+- Recipient field.
+- Message editor.
+- Template selector.
+- Send button.
+- Success and failure feedback.
+
+Use a configurable email provider integration. Do not pretend emails have been sent when the provider is not connected.
+
+## F. Settings
+
+Create a settings interface containing:
+
+### Admin Profile
+- Name
+- Email
+- Profile Image
+- Password Management
+
+### Admin Accounts
+- View administrators.
+- Invite administrators.
+- Approve registration requests.
+- Manage roles and permissions.
+
+### Google Calendar
+- Connect account.
+- View connection status.
+- Manage connected team-member calendars.
+
+### Email Integration
+- Provider configuration.
+- Connection status.
+- Sender information.
+
+### Calling Integration
+- Telephony provider configuration.
+- Connection status.
+
+### Aeterna One CRM Integration
+- API configuration UI.
+- Connection status.
+- Last synchronisation.
+- Error status.
+
+Never expose secret API keys or tokens in the frontend.
+
+---
+
+# 12. End-to-End User and Admin Workflow
+
+The UI should represent this complete business workflow:
+
+1. Discover organisations through permitted data sources or manual imports.
+2. Save discovered organisations in the Organisations module.
+3. Research and verify organisation details.
+4. Identify relevant business opportunities and requirements.
+5. Review research and organisation details.
+6. Contact prospects through Calls or Emails.
+7. Schedule meetings using connected team-member Google Calendars.
+8. Track meeting outcomes and follow-ups.
+9. Manage opportunities and related proposal information within the appropriate organisation records.
+10. Transfer approved opportunities to Aeterna One CRM through its authorised API.
+11. Track activity and business performance through the Dashboard.
+
+Make sure the UI represents this workflow logically without creating unnecessary main navigation items.
+
+---
+
+# 13. Full-Screen Layout and Viewport Utilisation
+
+The entire website and admin dashboard must use the available screen space effectively.
+
+### Public Website
+
+- Use 100% viewport width.
+- Use full-width navigation, hero, sections, and footer.
+- Use `min-h-screen` or `min-h-dvh` where appropriate.
+- Avoid restricting the entire website inside a narrow centred container.
+- Use responsive horizontal padding.
+- Keep text line lengths readable.
+
+### Admin Dashboard
+
+- Use a full-height application shell.
+- Keep the sidebar fixed or consistently positioned.
+- Allow the main content area to fill the remaining viewport width.
+- Make the main content independently scrollable.
+- Ensure tables use the available space.
+- Make the sidebar collapsible.
+- Avoid unwanted horizontal scrolling.
+
+### Test These Screen Sizes
+
+- 1920 × 1080
+- 1440 × 900
+- 1366 × 768
+- Tablet dimensions
+- Mobile dimensions
+
+Ensure all content is visible, correctly aligned, and not clipped.
+
+---
+
+# 14. Image and Illustration Guidelines
+
+Use relevant, high-quality visual assets throughout the public website.
+
+Preferred visual content:
+
+- Professional technology/workplace photography.
+- Team collaboration photographs.
+- Website design and development imagery.
+- Mobile application-related imagery.
+- E-commerce-related imagery.
+- Business and digital transformation imagery.
+
+Use stable HTTPS image URLs from reliable image providers or properly configured image assets.
+
+Requirements:
+
+- Use relevant images for each section.
+- Do not use random or unrelated photographs.
+- Avoid broken image links.
+- Use correct aspect ratios and `object-fit: cover`.
+- Include meaningful alt text.
+- Use lazy loading for below-the-fold images.
+- Provide fallback behaviour for failed images.
+- Keep image sources organised in a central configuration.
+
+For the admin dashboard, prefer charts, icons, organisation logos, initials, and structured data rather than decorative stock photography.
+
+Use 2D illustrations and SVGs where they improve the design.
+
+---
+
+# 15. Animation and Interaction Guidelines
+
+Use subtle and professional animations throughout the application.
+
+Examples:
+
+- Smooth page transitions.
+- Navigation hover effects.
+- Button hover and press states.
+- Card hover interactions.
+- Scroll-reveal animations.
+- Subtle background movement.
+- Animated icons where appropriate.
+- Smooth tab transitions.
+- Loading indicators.
+- Toast notifications.
+- Modal and dropdown transitions.
+
+Use CSS animations, Framer Motion or the existing animation library where appropriate.
+
+Keep animations lightweight and performant.
+
+Respect `prefers-reduced-motion`.
+
+Do not use 3D animation or 3D rendering anywhere.
+
+---
+
+# 16. Technical Implementation Requirements
+
+Use the following frontend technology stack:
+
+- React
+- TypeScript
+- Tailwind CSS
+- React Router
+- Lucide React
+- Existing animation library if available
+
+Use the existing project configuration and dependencies wherever possible.
+
+### Code Structure
+
+Build a modular application.
+
+Suggested organisation:
+
+- `components/`
+- `pages/`
+- `layouts/`
+- `sections/`
+- `admin/`
+- `hooks/`
+- `services/`
+- `types/`
+- `assets/`
+- `utils/`
+
+Create reusable components for:
+
+- Navbar
+- Footer
+- Buttons
+- Service sections
+- Forms
+- Cards
+- Tables
+- Modals
+- Sidebar
+- Dashboard metrics
+- Charts
+- Timeline
+- Notifications
+
+Use clean, maintainable TypeScript code.
+
+Avoid putting the entire application into one large component.
+
+### Backend Integration Readiness
+
+The frontend should be structured for later integration with:
+
+- Node.js
+- Express.js
+- TypeScript
+- MongoDB
+- Mongoose
+- JWT authentication
+- Google Calendar API
+- Email provider API
+- Telephony provider API
+- Aeterna One CRM API
+
+Use realistic mock data for UI demonstrations where the backend is not yet connected.
+
+Clearly distinguish demonstration data from real records.
+
+Do not expose credentials, API keys, OAuth tokens, or secrets in frontend code.
+
+---
+
+# 17. Functional UI Requirements
+
+The generated UI must include working frontend interactions, not just static visual mockups.
+
+Implement:
+
+- Navigation between pages.
+- Responsive mobile menu.
+- Service enquiry navigation.
+- Career application form interactions.
+- Contact form validation.
+- Admin login and registration UI.
+- Protected-route structure.
+- Sidebar navigation.
+- Tabs and filters.
+- Search interactions.
+- Table sorting where appropriate.
+- Dropdowns.
+- Modals.
+- Form validation.
+- Toast notifications.
+- Loading states.
+- Empty states.
+- Error states.
+- Confirmation dialogs.
+- Responsive tables and forms.
+
+Where actual backend integration is unavailable, demonstrate the interaction with mock data and clearly label it as a frontend demonstration.
+
+Do not claim that real emails, calls, calendar events, or API synchronisations have happened without connected backend services.
+
+---
+
+# 18. Design Quality Checklist
+
+Before completing the project, review the entire application.
+
+### Visual Quality
+
+- Does the website look premium and colourful?
+- Are the three brand colours clearly visible throughout the design?
+- Are the colours balanced rather than overwhelming?
+- Does each section have a distinctive visual composition?
+- Are typography and spacing consistent?
+- Do images and illustrations fit their content?
+- Does the UI look professionally designed rather than generic?
+
+### Functionality
+
+- Does every navigation link work?
+- Do all buttons have meaningful actions?
+- Do forms have validation?
+- Does the admin sidebar navigate correctly?
+- Do search, tabs, filters, and modals work?
+- Are loading, success, empty, and error states included?
+
+### Responsiveness
+
+- Does the website work on desktop, laptop, tablet, and mobile?
+- Are there any horizontal overflow issues?
+- Are images cropped correctly?
+- Is the mobile navigation easy to use?
+- Is the admin dashboard usable on smaller screens?
+
+### Strict Design Restrictions
+
+- No 3D models.
+- No 3D graphics.
+- No Spline.
+- No Three.js.
+- No WebGL scenes.
+- No unnecessary additional services.
+- No additional public navigation links.
+- Exactly six main admin sidebar sections.
+
+---
+
+# 19. Final Instructions
+
+Build the complete Aeterna Tech Labs UI from scratch using all the requirements above.
+
+Do not simply make a few small styling changes to a basic template.
+
+Create a cohesive visual system and apply it consistently across every public page and the private admin dashboard.
+
+The final website should be:
+
+- Colourful and visually attractive.
+- Premium and professional.
+- Modern and technology-focused.
+- User-friendly and easy to navigate.
+- Fully responsive.
+- Full-screen and edge-to-edge.
+- Built with reusable components.
+- Ready for backend integration.
+- Completely free of 3D elements.
+
+**Most important design instruction:**
+
+Use Sage Green (`#9CAF88`), Warm Ivory (`#F7F5EF`), and Coral Red (`#E8412C`) creatively and visibly throughout the website. Do not make the UI plain white with only a few coloured buttons. Create attractive colour combinations, varied section backgrounds, colourful illustrations, strong visual hierarchy, and a distinctive brand identity.
+
+The result should look like a high-quality website for a real, established digital technology agency.

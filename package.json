@@ -1,0 +1,16 @@
+{
+  "name": "project2",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix Frontend run dev",
+    "build": "npm --prefix Frontend run build",
+    "lint": "npm --prefix Frontend run lint"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "framer-motion": "^14.14.0",
+    "lucide-react": "^1.84.0",
+    "react-router-dom": "^7.18.7",
+    "tailwindcss": "^4.3.5"
+  }
+}

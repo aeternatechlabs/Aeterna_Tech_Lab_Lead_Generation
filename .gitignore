@@ -1,0 +1,28 @@
+cd /home/kunal/Aeterna1/Project2
+
+cat > .gitignore <<'EOF'
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+coverage/
+.env*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tsbuildinfo
+.cache/
+.tmp/
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+EOF

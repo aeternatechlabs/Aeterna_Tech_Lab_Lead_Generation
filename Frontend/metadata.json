@@ -1,0 +1,8 @@
+{
+  "name": "Aeterna Tech Labs",
+  "description": "Digital agency website and private CRM admin dashboard for Aeterna Tech Labs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
