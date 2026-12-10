@@ -42,7 +42,7 @@ const contactSchema = new Schema(
     confidence: { type: Number, min: 0, max: 1, default: 0.6 },
     enrichmentStatus: {
       type: String,
-      enum: ["unverified", "verified", "invalid", "suppressed"],
+      enum: ["unverified", "verified", "invalid", "unknown", "suppressed"],
       default: "unverified",
     },
     verificationDetail: {
@@ -61,6 +61,7 @@ const contactSchema = new Schema(
       default: "discovered",
     },
     sourceProvider: { type: String, trim: true },
+    providerMetadata: { type: Schema.Types.Mixed, default: null },
     department: { type: String, trim: true },
     branchEntityId: { type: Schema.Types.ObjectId },
     isPubliclyListed: { type: Boolean, default: true },

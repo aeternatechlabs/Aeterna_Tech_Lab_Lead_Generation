@@ -8,6 +8,10 @@ import {
 import { serperSearchProvider } from "../integrations/serper.client";
 import { tavilySearchProvider } from "../integrations/tavily.client";
 import { exaSearchProvider } from "../integrations/exa.client";
+import {
+  searchHunterCompanyEmails,
+  searchHunterDomainWithMeta,
+} from "../integrations/hunter.client";
 import type { NormalizedSearchResult } from "../integrations/searchProvider.interface";
 import { extractPublicContactsFromHtml } from "./enrichment.service";
 import { safeHttpGet } from "../utils/safeHttp";
@@ -1057,6 +1061,34 @@ export async function enrichKpppTenderContacts(
         }
         if (foundEmail && foundPhone) break;
       }
+    }
+
+    // Hunter.io fallback ONLY if Tavily/search found no email and HUNTER_API_KEY is configured
+    if (!foundEmail && process.env.HUNTER_API_KEY?.trim()) {
+      const candidateDomain = searchResults
+        .map((r) => r.domain)
+        .find((d) => d && !d.includes("kppp.karnataka.gov.in"));
+      if (candidateDomain) {
+        const hunterRes = await searchHunterDomainWithMeta(candidateDomain);
+        if (hunterRes.emails[0]?.email) {
+          foundEmail = hunterRes.emails[0].email;
+          sourceNote = `Found via Hunter fallback (${candidateDomain})`;
+        }
+      } else if (tender.department || tender.organisation) {
+        const companyQuery = tender.department || tender.organisation || "";
+        const hunterCompanyRes = await searchHunterCompanyEmails(companyQuery);
+        if (hunterCompanyRes.emails[0]?.email) {
+          foundEmail = hunterCompanyRes.emails[0].email;
+          sourceNote = `Found via Hunter company lookup (${hunterCompanyRes.domain || companyQuery})`;
+        }
+      }
+    }
+  } else if (!foundEmail && process.env.HUNTER_API_KEY?.trim() && (tender.department || tender.organisation)) {
+    const companyQuery = tender.department || tender.organisation || "";
+    const hunterCompanyRes = await searchHunterCompanyEmails(companyQuery);
+    if (hunterCompanyRes.emails[0]?.email) {
+      foundEmail = hunterCompanyRes.emails[0].email;
+      sourceNote = `Found via Hunter company lookup (${hunterCompanyRes.domain || companyQuery})`;
     }
   }
 

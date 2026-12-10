@@ -18,6 +18,7 @@ import {
   listCompanies,
   triggerAutomationTick,
   triggerBatchEnrichment,
+  triggerEmailEnrichment,
   triggerEntityEnrichment,
   updateAutomationSettings,
   updateLeadCrmState,
@@ -44,6 +45,7 @@ router.get("/leads/:entityType/:id", asyncHandler(getLeadDetail));
 router.patch("/leads/:entityType/:id", asyncHandler(updateLeadCrmState));
 router.post("/leads/:entityType/:id/activities", asyncHandler(addLeadActivity));
 router.post("/leads/:entityType/:id/enrich", asyncHandler(triggerEntityEnrichment));
+router.post("/leads/:entityType/:id/enrich-email", asyncHandler(triggerEmailEnrichment));
 router.post("/enrich-batch", asyncHandler(triggerBatchEnrichment));
 
 export default router;

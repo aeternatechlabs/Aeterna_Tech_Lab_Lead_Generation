@@ -16,7 +16,7 @@ import {
   scrapeUrlsWithFirecrawl,
 } from "../integrations/firecrawl.client";
 import { searchOfficialWebsiteCandidates } from "./searchDiscovery.service";
-import { searchHunterDomainEmails } from "../integrations/hunter.client";
+import { enrichBusinessEmail } from "./emailEnrichment.service";
 import {
   normalizeIndianPhone,
   normalizeOrganisationName,
@@ -896,55 +896,22 @@ export async function enrichEntityPublicContacts(
       }
     }
 
-    // 3. Fallback to Tavily Extract API only if direct HTTP + Firecrawl found nothing and budget allows
-    if (
-      contactsAdded === 0 &&
-      process.env.TAVILY_API_KEY &&
-      (await canSpendCredits(1)).allowed
-    ) {
-      const extractStart = Date.now();
-      const extractedPages = await extractWithTavily(
-        Array.from(discoveredLinks).slice(0, maxPages),
-      );
-      extractLatencyMs = Date.now() - extractStart;
-      creditsUsed += extractedPages.creditsUsed;
-
-      for (const page of extractedPages.results) {
-        if (!page.raw_content) continue;
-        pagesChecked += 1;
-        const parsed = extractPublicContactsFromHtml(page.raw_content);
-        contactsAdded += await saveExtractedContacts({
-          entityType,
-          entityId,
-          domain,
-          source: "tavily_extract",
-          sourceUrl: page.url,
-          extracted: parsed,
-        });
-      }
-    }
-
-    // 3. Optional Hunter.io enrichment if configured and still no emails found
+    // 3. Sequential Email Enrichment: Tavily first -> Hunter.io fallback ONLY if Tavily finds no email
     const hasEmail = await Contact.exists({
       entityType,
       entityId,
       email: { $exists: true, $nin: ["", null] },
     });
-    if (!hasEmail && process.env.HUNTER_API_KEY && domain) {
-      const hunterEmails = await searchHunterDomainEmails(domain);
-      if (hunterEmails.length > 0) {
-        contactsAdded += await saveExtractedContacts({
-          entityType,
-          entityId,
-          domain,
-          source: "hunter",
-          sourceUrl: `https://hunter.io/search/${domain}`,
-          extracted: {
-            emails: hunterEmails.map((h) => h.email),
-            phones: [],
-            landlines: [],
-          },
-        });
+    if (!hasEmail) {
+      const emailResult = await enrichBusinessEmail({
+        entityType,
+        entityId,
+        forceRefresh,
+        correlationId,
+      });
+      creditsUsed += emailResult.creditsUsed;
+      if (emailResult.emails.length > 0) {
+        contactsAdded += emailResult.emails.length;
       }
     }
 

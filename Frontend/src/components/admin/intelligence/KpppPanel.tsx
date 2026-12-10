@@ -891,11 +891,18 @@ export function KpppPanel() {
                       <p className="font-medium text-[#181A17]">
                         {t.contactPerson || t.department || 'Not provided'}
                       </p>
-                      {(t.contactEmail || t.contactPhone) && (
-                        <p className="mt-0.5">
-                          {[t.contactEmail, t.contactPhone].filter(Boolean).join(' · ')}
-                        </p>
-                      )}
+                      <p className="mt-0.5">
+                        Email:{' '}
+                        <span className={t.contactEmail ? 'text-[#181A17] font-medium' : ''}>
+                          {t.contactEmail || 'Not provided'}
+                        </span>
+                      </p>
+                      <p className="mt-0.5">
+                        Phone:{' '}
+                        <span className={t.contactPhone ? 'text-[#181A17] font-medium' : ''}>
+                          {t.contactPhone || 'Not provided'}
+                        </span>
+                      </p>
                       {t.location && (
                         <p className="mt-0.5 text-[11px] truncate max-w-[220px]">
                           {t.location}
@@ -940,20 +947,6 @@ export function KpppPanel() {
                           className="p-2 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] text-[#181A17] hover:bg-[#EBE6D8]"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          title="Get Department Contacts (Email / Phone)"
-                          disabled={enrichingId === t._id}
-                          onClick={() => void handleEnrichSingle(t)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] text-xs font-semibold text-[#181A17] hover:bg-[#EBE6D8] disabled:opacity-50"
-                        >
-                          {enrichingId === t._id ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Mail className="w-3.5 h-3.5 text-[#39462D]" />
-                          )}
-                          <span>Get Contacts</span>
                         </button>
                         <button
                           type="button"

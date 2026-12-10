@@ -244,6 +244,19 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                 Last researched:{' '}
                 {detail.entity.lastEnrichedAt ? detail.entity.lastEnrichedAt.slice(0, 10) : 'Not yet'}
               </p>
+              <p className="text-xs text-[#52584D]">
+                Email enrichment:{' '}
+                <strong className="text-[#181A17]">
+                  {(detail.entity.emailEnrichmentStatus || 'pending').replace(/_/g, ' ')}
+                </strong>
+                {detail.entity.emailEnrichmentSource &&
+                  detail.entity.emailEnrichmentSource !== 'none' && (
+                    <span> · Source: {detail.entity.emailEnrichmentSource}</span>
+                  )}
+                {detail.entity.lastEmailEnrichedAt && (
+                  <span> · {detail.entity.lastEmailEnrichedAt.slice(0, 10)}</span>
+                )}
+              </p>
             </div>
 
             <div className="p-4 rounded-xl bg-[#FCFBF8] border border-[#D8D2C2] space-y-2">
@@ -301,20 +314,26 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                         <span>{c.email || c.phone}</span>
                       </p>
                       <p className="text-xs text-[#52584D]">
-                        Found on: {c.sourceUrl || c.source} · Confidence: {c.confidenceLevel}
+                        Source: {c.sourceProvider || c.source}
+                        {c.sourceUrl ? ` (${c.sourceUrl})` : ''} · Confidence: {c.confidenceLevel}
+                        {c.discoveredAt ? ` · Discovered: ${c.discoveredAt.slice(0, 10)}` : ''}
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F7F5EF] border border-[#D8D2C2]">
                       {c.enrichmentStatus === 'verified' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#39462D]" />
-                      ) : c.enrichmentStatus === 'suppressed' ? (
+                      ) : c.enrichmentStatus === 'suppressed' || c.enrichmentStatus === 'invalid' ? (
                         <ShieldAlert className="w-3.5 h-3.5 text-[#C4301D]" />
                       ) : null}
                       <span>
                         {c.enrichmentStatus === 'verified'
-                          ? 'Domain verified'
+                          ? 'Verified'
                           : c.enrichmentStatus === 'suppressed'
                           ? 'Do not contact'
+                          : c.enrichmentStatus === 'invalid'
+                          ? 'Invalid'
+                          : c.enrichmentStatus === 'unknown'
+                          ? 'Unknown'
                           : 'Unverified'}
                       </span>
                     </span>

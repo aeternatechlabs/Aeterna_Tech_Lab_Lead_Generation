@@ -100,6 +100,24 @@ export const crmLeadSchemaFields = {
   enrichmentGeneration: { type: Number, default: 1 },
   enrichmentAttemptCount: { type: Number, default: 0 },
   lastEnrichmentError: { type: String, trim: true },
+  emailEnrichmentStatus: {
+    type: String,
+    enum: [
+      "pending",
+      "searching_tavily",
+      "searching_hunter",
+      "email_found",
+      "email_not_found",
+      "failed",
+    ],
+    default: "pending",
+  },
+  emailEnrichmentSource: {
+    type: String,
+    enum: ["tavily", "hunter", "none", "official_website", null],
+    default: null,
+  },
+  lastEmailEnrichedAt: { type: Date },
   gstDetails: {
     type: {
       gstin: { type: String, trim: true, uppercase: true },

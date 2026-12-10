@@ -43,6 +43,7 @@ import {
   getIntelligenceAnalyticsOverview,
   getIntelligenceDashboardSummary,
 } from "../services/analytics.service";
+import { enrichBusinessEmail } from "../services/emailEnrichment.service";
 import type { CrmLeadStage, EntityType } from "../types/organisation.types";
 
 function parsePagination(req: Request) {
@@ -1027,6 +1028,28 @@ export const triggerAutomationTick = async (_req: Request, res: Response) => {
     message: result.ran
       ? `Dispatcher queued ${result.queuedCount} eligible record(s).`
       : `Dispatcher skipped (${result.reason || "unavailable"}).`,
+    data: result,
+  });
+};
+
+export const triggerEmailEnrichment = async (req: Request, res: Response) => {
+  const { entityType, id: entityId } = validateEntityTypeAndId(req);
+  const forceRefresh = Boolean((req.body as { forceRefresh?: boolean })?.forceRefresh);
+
+  const result = await enrichBusinessEmail({
+    entityType,
+    entityId,
+    forceRefresh,
+  });
+
+  res.status(result.status === "failed" ? 502 : 200).json({
+    success: result.status !== "failed",
+    message:
+      result.status === "email_found"
+        ? `Found ${result.emails.length} email(s) via ${result.source}.`
+        : result.status === "email_not_found"
+        ? "No public email found via Tavily or Hunter."
+        : result.error || "Email enrichment failed.",
     data: result,
   });
 };

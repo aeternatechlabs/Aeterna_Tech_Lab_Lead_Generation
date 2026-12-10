@@ -23,6 +23,15 @@ export interface IntelligenceRecordBase {
   websiteVerificationEvidence?: string;
   enrichmentOutcome?: string;
   lastEnrichedAt?: string;
+  emailEnrichmentStatus?:
+    | 'pending'
+    | 'searching_tavily'
+    | 'searching_hunter'
+    | 'email_found'
+    | 'email_not_found'
+    | 'failed';
+  emailEnrichmentSource?: 'tavily' | 'hunter' | 'none' | 'official_website' | null;
+  lastEmailEnrichedAt?: string;
   firstImportedAt?: string;
   lastSourceCheckedAt?: string;
   lastSourceChangedAt?: string;
@@ -439,7 +448,9 @@ export const intelligenceApi = {
         email?: string;
         phone?: string;
         source: string;
+        sourceProvider?: string;
         sourceUrl?: string;
+        discoveredAt?: string;
         verificationMethod: string;
         confidenceLevel: string;
         enrichmentStatus: string;
