@@ -13,6 +13,7 @@ import {
   getDashboardSummary,
   getLeadDetail,
   getStatesCoverageReport,
+  exportCompaniesReadyContactsCsv,
   listBusinesses,
   listColleges,
   listCompanies,
@@ -39,6 +40,7 @@ router.patch("/automation/config", asyncHandler(updateAutomationSettings));
 router.post("/automation/tick", asyncHandler(triggerAutomationTick));
 router.get("/states-coverage", asyncHandler(getStatesCoverageReport));
 router.get("/companies", asyncHandler(listCompanies));
+router.get("/companies/export-csv", asyncHandler(exportCompaniesReadyContactsCsv));
 router.get("/businesses", asyncHandler(listBusinesses));
 router.get("/colleges", asyncHandler(listColleges));
 router.get("/leads/:entityType/:id", asyncHandler(getLeadDetail));

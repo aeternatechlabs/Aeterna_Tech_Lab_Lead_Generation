@@ -407,7 +407,7 @@ export const listCompanies = async (req: Request, res: Response) => {
 
   const [rawItems, total] = await Promise.all([
     Company.find(filter)
-      .sort({ leadScore: -1, createdAt: -1 })
+      .sort({ createdAt: -1, leadScore: -1 })
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .lean(),
@@ -420,6 +420,104 @@ export const listCompanies = async (req: Request, res: Response) => {
     success: true,
     data: { items, pagination: { page, pageSize, total } },
   });
+};
+
+function escapeCsvCell(value: unknown): string {
+  const raw = value === null || value === undefined ? "" : String(value).trim();
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (/[",\n\r]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+export const exportCompaniesReadyContactsCsv = async (
+  req: Request,
+  res: Response,
+) => {
+  const filter: Record<string, unknown> = {};
+
+  if (typeof req.query.q === "string" && req.query.q.trim()) {
+    const rx = new RegExp(escapeRegex(req.query.q.trim()), "i");
+    filter.$or = [{ legalName: rx }, { cin: rx }, { llpin: rx }];
+  }
+  if (typeof req.query.cin === "string" && req.query.cin.trim()) {
+    filter.cin = req.query.cin.trim().toUpperCase();
+  }
+  if (typeof req.query.state === "string" && req.query.state.trim()) {
+    filter.state = new RegExp(`^${escapeRegex(req.query.state.trim())}$`, "i");
+  }
+  if (typeof req.query.industry === "string" && req.query.industry.trim()) {
+    filter.industrialClassification = new RegExp(
+      escapeRegex(req.query.industry.trim()),
+      "i",
+    );
+  }
+  if (typeof req.query.status === "string" && req.query.status.trim()) {
+    filter.companyStatus = new RegExp(
+      escapeRegex(req.query.status.trim()),
+      "i",
+    );
+  }
+
+  const contacts = await Contact.find({
+    entityType: "company",
+    enrichmentStatus: { $ne: "suppressed" },
+    $or: [
+      { email: { $nin: [null, ""] } },
+      { phone: { $nin: [null, ""] } },
+    ],
+  })
+    .select("entityId email phone")
+    .lean();
+
+  const contactsByCompany = new Map<
+    string,
+    { emails: Set<string>; phones: Set<string> }
+  >();
+
+  for (const c of contacts) {
+    const key = String(c.entityId);
+    let bucket = contactsByCompany.get(key);
+    if (!bucket) {
+      bucket = { emails: new Set<string>(), phones: new Set<string>() };
+      contactsByCompany.set(key, bucket);
+    }
+    const email = typeof c.email === "string" ? c.email.trim() : "";
+    const phone = typeof c.phone === "string" ? c.phone.trim() : "";
+    if (email) bucket.emails.add(email);
+    if (phone) bucket.phones.add(phone);
+  }
+
+  const companyIds = Array.from(contactsByCompany.keys());
+  const companies =
+    companyIds.length > 0
+      ? await Company.find({ ...filter, _id: { $in: companyIds } })
+          .select("legalName")
+          .sort({ createdAt: -1, leadScore: -1 })
+          .lean()
+      : [];
+
+  const lines: string[] = ["Name,Contact"];
+  for (const company of companies) {
+    const bucket = contactsByCompany.get(String(company._id));
+    if (!bucket) continue;
+    const contactParts = [
+      ...Array.from(bucket.emails),
+      ...Array.from(bucket.phones),
+    ];
+    if (contactParts.length === 0) continue;
+    lines.push(
+      `${escapeCsvCell(company.legalName)},${escapeCsvCell(contactParts.join(" | "))}`,
+    );
+  }
+
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="companies-ready-to-contact-${new Date().toISOString().slice(0, 10)}.csv"`,
+  );
+  res.status(200).send(lines.join("\n"));
 };
 
 export const listBusinesses = async (req: Request, res: Response) => {
@@ -464,7 +562,7 @@ export const listBusinesses = async (req: Request, res: Response) => {
 
   const [rawItems, total] = await Promise.all([
     Business.find(filter)
-      .sort({ leadScore: -1, createdAt: -1 })
+      .sort({ createdAt: -1, leadScore: -1 })
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .lean(),
@@ -535,7 +633,7 @@ export const listColleges = async (req: Request, res: Response) => {
 
   const [rawItems, total] = await Promise.all([
     College.find(filter)
-      .sort({ leadScore: -1, createdAt: -1 })
+      .sort({ createdAt: -1, leadScore: -1 })
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .lean(),

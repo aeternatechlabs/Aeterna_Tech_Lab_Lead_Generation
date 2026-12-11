@@ -426,6 +426,21 @@ export const intelligenceApi = {
       pagination: { page: number; pageSize: number; total: number };
     }>(`/api/intelligence/companies${toQueryString(params)}`),
 
+  exportCompaniesReadyCsv: async (
+    params: Record<string, string | number | undefined> = {},
+  ): Promise<string> => {
+    const baseUrl =
+      (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '';
+    const response = await fetch(
+      `${baseUrl}/api/intelligence/companies/export-csv${toQueryString(params)}`,
+      { credentials: 'include' },
+    );
+    if (!response.ok) {
+      throw new Error(`CSV export failed (HTTP ${response.status}).`);
+    }
+    return response.text();
+  },
+
   getBusinesses: (params: Record<string, string | number | boolean | undefined>) =>
     apiRequest<{
       items: BusinessIntelRecord[];

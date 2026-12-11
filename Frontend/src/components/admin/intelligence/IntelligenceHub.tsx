@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Download,
   Loader2,
   MoreHorizontal,
   Pause,
@@ -86,6 +87,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
   const [statesWithDataCount, setStatesWithDataCount] = useState(0);
 
   const [showDiscovery, setShowDiscovery] = useState(false);
+  const [exportingCsv, setExportingCsv] = useState(false);
   const [discoveryQuery, setDiscoveryQuery] = useState('');
   const [discoveryLoading, setDiscoveryLoading] = useState(false);
   const [discoveryResult, setDiscoveryResult] = useState<SearchDiscoveryResultDto | null>(null);
@@ -132,6 +134,8 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
       // Ignore background poll error
     }
   };
+
+  const loadDataRef = useRef<() => Promise<void>>(async () => undefined);
 
   const loadData = async () => {
     setLoading(true);
@@ -218,6 +222,10 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
   };
 
   useEffect(() => {
+    loadDataRef.current = loadData;
+  });
+
+  useEffect(() => {
     void loadData();
   }, [mode, entityTab, page, quickFilter]);
 
@@ -239,17 +247,17 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
 
   useEffect(() => {
     if (prevPendingRef.current > 0 && totalPendingJobs === 0) {
-      void loadData();
+      void loadDataRef.current();
     }
     prevPendingRef.current = totalPendingJobs;
 
-    if (totalPendingJobs === 0 && mode !== 'admin') return;
+    const intervalMs = totalPendingJobs > 0 || mode === 'admin' ? 4000 : 10000;
     const timer = window.setInterval(() => {
       void refreshSystemStatus();
       if (totalPendingJobs > 0 || (mode === 'admin' && adminSection === 'jobs')) {
-        void loadData();
+        void loadDataRef.current();
       }
-    }, 4000);
+    }, intervalMs);
     return () => window.clearInterval(timer);
   }, [mode, adminSection, totalPendingJobs]);
 
@@ -356,6 +364,47 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
         description: err instanceof Error ? err.message : 'Please try again.',
         variant: 'error',
       });
+    }
+  };
+
+  const handleExportReadyCompaniesCsv = async () => {
+    setExportingCsv(true);
+    try {
+      const csvText = await intelligenceApi.exportCompaniesReadyCsv({
+        q: query || undefined,
+        state: stateFilter || undefined,
+      });
+      const rowCount = Math.max(0, csvText.trim().split('\n').length - 1);
+      if (rowCount === 0) {
+        addToast({
+          title: 'No companies with contacts to export',
+          description: 'No matching companies have saved contact details yet.',
+          variant: 'error',
+        });
+        return;
+      }
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `companies-ready-to-contact-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      addToast({
+        title: 'CSV exported',
+        description: `Downloaded ${rowCount} company contact(s).`,
+        variant: 'success',
+      });
+    } catch (err) {
+      addToast({
+        title: 'CSV export failed',
+        description: err instanceof Error ? err.message : 'Unable to export CSV.',
+        variant: 'error',
+      });
+    } finally {
+      setExportingCsv(false);
     }
   };
 
@@ -943,31 +992,49 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
             </div>
 
             {!showKpppTab && (
-              <div className="inline-flex p-1 rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]">
-              {(
-                [
-                  { key: 'all', label: 'All' },
-                  { key: 'needs_website', label: 'Needs website' },
-                  { key: 'ready', label: 'Ready to contact' },
-                  { key: 'pending', label: 'Not yet researched' },
-                ] as const
-              ).map((f) => (
-                <button
-                  key={f.key}
-                  type="button"
-                  onClick={() => {
-                    setQuickFilter(f.key);
-                    setPage(1);
-                  }}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    quickFilter === f.key
-                      ? 'bg-[#E5ECD9] text-[#39462D] font-semibold'
-                      : 'text-[#52584D] hover:text-[#181A17]'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex p-1 rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]">
+                {(
+                  [
+                    { key: 'all', label: 'All' },
+                    { key: 'needs_website', label: 'Needs website' },
+                    { key: 'ready', label: 'Ready to contact' },
+                    { key: 'pending', label: 'Not yet researched' },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => {
+                      setQuickFilter(f.key);
+                      setPage(1);
+                    }}
+                    className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                      quickFilter === f.key
+                        ? 'bg-[#E5ECD9] text-[#39462D] font-semibold'
+                        : 'text-[#52584D] hover:text-[#181A17]'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+                </div>
+                {entityTab === 'company' && (
+                  <button
+                    type="button"
+                    disabled={exportingCsv}
+                    title="Export companies with contacts (Name & Contact) as CSV"
+                    onClick={() => void handleExportReadyCompaniesCsv()}
+                    className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#39462D] text-[#F7F5EF] text-xs font-semibold hover:bg-[#2c3723] disabled:opacity-60 transition-colors"
+                  >
+                    {exportingCsv ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )}
+                    <span>{exportingCsv ? 'Exporting...' : 'Export CSV'}</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
