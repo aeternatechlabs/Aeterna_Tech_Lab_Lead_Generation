@@ -69,6 +69,19 @@ const DIRECTORY_AGGREGATOR_HOSTS = new Set([
   "reuters.com",
   "forbes.com",
   "mca.gov.in",
+  "companydetails.in",
+  "inspex.in",
+  "weedoo.in",
+  "mycorporateinfo.com",
+  "corporatedir.com",
+  "insiderbiz.in",
+  "startupcaservices.com",
+  "qorpiq.com",
+  "wisebooks.in",
+  "addressadda.com",
+  "charteredone.com",
+  "pvtltdcompany.in",
+  "cbinsights.com",
 ]);
 
 export interface TavilySearchResultItem {

@@ -11,6 +11,7 @@ import { Business } from "../models/Business";
 import { College } from "../models/College";
 import { Company } from "../models/Company";
 import { Contact } from "../models/Contact";
+import { isAggregatorHost } from "../integrations/tavily.client";
 import { EnrichmentJob } from "../models/EnrichmentJob";
 import type { EntityType } from "../types/organisation.types";
 import { normalizeWebsiteDomain } from "./normalization.service";
@@ -108,6 +109,18 @@ async function persistDiscoveredEmails(params: {
   for (const item of params.items) {
     const cleanEmail = item.email.trim().toLowerCase();
     if (!cleanEmail) continue;
+    const emailDomain = cleanEmail.split("@")[1] || "";
+    if (emailDomain && isAggregatorHost(emailDomain)) continue;
+
+    const otherEntities =
+      typeof Contact.distinct === "function"
+        ? await Contact.distinct("entityId", {
+            entityType: params.entityType,
+            email: cleanEmail,
+            entityId: { $ne: params.entityId },
+          })
+        : [];
+    if (otherEntities.length >= 2) continue;
 
     const existing = await Contact.findOne({
       entityType: params.entityType,

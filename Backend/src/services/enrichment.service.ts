@@ -632,15 +632,38 @@ async function saveExtractedContacts(params: {
     return 0;
   }
 
+  if (params.sourceUrl) {
+    try {
+      const sourceHost = new URL(params.sourceUrl).hostname.toLowerCase();
+      if (isAggregatorHost(sourceHost)) {
+        return 0;
+      }
+    } catch {
+      // ignore invalid sourceUrl
+    }
+  }
+
   const emailBulkOps: any[] = [];
   for (const email of params.extracted.emails) {
     const validation = validateExtractedEmail(email, params.domain);
     if (!validation.valid) continue;
     const dom = email.split("@")[1] || "";
+    if (isAggregatorHost(dom)) continue;
     if (
       suppressed.has(`email:${email.toLowerCase()}`) ||
       suppressed.has(`domain:${dom.toLowerCase()}`)
     ) {
+      continue;
+    }
+    const otherEntities =
+      typeof Contact.distinct === "function"
+        ? await Contact.distinct("entityId", {
+            entityType: params.entityType,
+            email: email.toLowerCase(),
+            entityId: { $ne: params.entityId },
+          })
+        : [];
+    if (otherEntities.length >= 2) {
       continue;
     }
     const confidence = validation.domainMatches ? 0.85 : 0.55;
@@ -677,6 +700,17 @@ async function saveExtractedContacts(params: {
     if (await isIdentifierSuppressed({ phone, entityId: params.entityId })) {
       continue;
     }
+    const otherEntities =
+      typeof Contact.distinct === "function"
+        ? await Contact.distinct("entityId", {
+            entityType: params.entityType,
+            phone,
+            entityId: { $ne: params.entityId },
+          })
+        : [];
+    if (otherEntities.length >= 2) {
+      continue;
+    }
     const exists = await Contact.findOne({
       phone,
       entityType: params.entityType,
@@ -708,6 +742,17 @@ async function saveExtractedContacts(params: {
         entityId: params.entityId,
       })
     ) {
+      continue;
+    }
+    const otherEntities =
+      typeof Contact.distinct === "function"
+        ? await Contact.distinct("entityId", {
+            entityType: params.entityType,
+            phone: landline,
+            entityId: { $ne: params.entityId },
+          })
+        : [];
+    if (otherEntities.length >= 2) {
       continue;
     }
     const exists = await Contact.findOne({
