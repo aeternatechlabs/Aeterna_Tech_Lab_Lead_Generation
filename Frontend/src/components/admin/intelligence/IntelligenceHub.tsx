@@ -41,6 +41,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { useToast } from '../../ui/ToastContext';
 import { LeadDetailModal } from './LeadDetailModal';
 import { KpppPanel } from './KpppPanel';
+import { CompaniesHousePanel } from './CompaniesHousePanel';
 
 interface IntelligenceHubProps {
   mode?: 'leads' | 'reports' | 'admin';
@@ -54,6 +55,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
   // Active sub-views
   const [entityTab, setEntityTab] = useState<IntelEntityType>('company');
   const [showKpppTab, setShowKpppTab] = useState(false);
+  const [showCompaniesHouseTab, setShowCompaniesHouseTab] = useState(false);
   const [adminSection, setAdminSection] = useState<AdminSection>('sources');
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -233,10 +235,8 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
     if (mode !== 'leads') return;
     void intelligenceApi
       .triggerLiveRefresh(stateFilter !== 'all' ? stateFilter : undefined)
-      .then((res) => {
-        if (res.triggered) {
-          void refreshSystemStatus();
-        }
+      .then(() => {
+        void refreshSystemStatus();
       })
       .catch(() => undefined);
   }, [mode]);
@@ -966,11 +966,12 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                   type="button"
                   onClick={() => {
                     setShowKpppTab(false);
+                    setShowCompaniesHouseTab(false);
                     setEntityTab(item.key);
                     setPage(1);
                   }}
                   className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    !showKpppTab && entityTab === item.key
+                    !showKpppTab && !showCompaniesHouseTab && entityTab === item.key
                       ? 'bg-[#FCFBF8] text-[#181A17] font-semibold'
                       : 'text-[#52584D] hover:text-[#181A17]'
                   }`}
@@ -980,7 +981,10 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
               ))}
               <button
                 type="button"
-                onClick={() => setShowKpppTab(true)}
+                onClick={() => {
+                  setShowCompaniesHouseTab(false);
+                  setShowKpppTab(true);
+                }}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                   showKpppTab
                     ? 'bg-[#FCFBF8] text-[#181A17] font-semibold'
@@ -989,9 +993,23 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
               >
                 KPPP
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowKpppTab(false);
+                  setShowCompaniesHouseTab(true);
+                }}
+                className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  showCompaniesHouseTab
+                    ? 'bg-[#FCFBF8] text-[#181A17] font-semibold'
+                    : 'text-[#52584D] hover:text-[#181A17]'
+                }`}
+              >
+                Companies House
+              </button>
             </div>
 
-            {!showKpppTab && (
+            {!showKpppTab && !showCompaniesHouseTab && (
               <div className="flex flex-wrap items-center gap-2">
                 <div className="inline-flex p-1 rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]">
                 {(
@@ -1039,7 +1057,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
             )}
           </div>
 
-          {!showKpppTab && (
+          {!showKpppTab && !showCompaniesHouseTab && (
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="w-4 h-4 text-[#52584D] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1070,6 +1088,8 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
 
         {showKpppTab ? (
           <KpppPanel />
+        ) : showCompaniesHouseTab ? (
+          <CompaniesHousePanel />
         ) : (
           <>
 

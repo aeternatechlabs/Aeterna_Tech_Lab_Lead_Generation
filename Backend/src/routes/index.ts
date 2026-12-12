@@ -10,6 +10,7 @@ import projectOpportunityRoutes from "./projectOpportunity.routes";
 import careerPublicRoutes from "./career.public.routes";
 import careerAdminRoutes from "./career.admin.routes";
 import kpppRoutes from "./kppp.routes";
+import companiesHouseRoutes from "./companiesHouse.routes";
 
 const router = Router();
 
@@ -18,6 +19,7 @@ router.use("/admin/careers", careerAdminRoutes);
 router.use("/admin", adminRoutes);
 router.use("/careers", careerPublicRoutes);
 router.use("/kppp", kpppRoutes);
+router.use("/companies-house", companiesHouseRoutes);
 router.use("/sources", sourcesRoutes);
 router.use("/jobs", jobsRoutes);
 router.use("/suppression", suppressionRoutes);

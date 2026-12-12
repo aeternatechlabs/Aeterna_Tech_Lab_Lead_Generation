@@ -447,7 +447,7 @@ export const triggerLiveRefresh = async (req: Request, res: Response) => {
   await ensureDefaultSourcesSeeded();
 
   const lock = await redis
-    .set("live-refresh:cooldown", "1", "EX", 120, "NX")
+    .set("live-refresh:cooldown", "1", "EX", 15, "NX")
     .catch(() => "OK");
   if (!lock) {
     res.status(200).json({
