@@ -7,6 +7,7 @@ import {
 } from "../integrations/companiesHouse.client";
 import { searchHunterCompanyEmails } from "../integrations/hunter.client";
 import { isAggregatorHost } from "../integrations/tavily.client";
+import { resolveMultiProviderCompanyContact } from "./multiProviderContact.service";
 
 const CH_SYNC_OFFSET_KEY = "companies_house:sync_offset";
 
@@ -123,6 +124,10 @@ export async function syncCompaniesHouseLive(params: {
       .catch(() => undefined);
   }
 
+  if (added > 0) {
+    void enrichCompaniesHouseBatch(5).catch(() => undefined);
+  }
+
   return {
     fetched: page.items.length,
     added,
@@ -220,37 +225,40 @@ export async function enrichCompaniesHouseContacts(id: string) {
   );
 
   let foundEmail = company.contactEmail || undefined;
-  let foundDomain = company.website
-    ? company.website.replace(/^https?:\/\//i, "").split("/")[0]
-    : undefined;
+  let foundPhone = company.contactPhone || undefined;
+  let foundWebsite = company.website || undefined;
   let contactSource = company.contactSource || undefined;
 
-  try {
-    const hunterRes = await searchHunterCompanyEmails(company.companyName);
-    if (hunterRes.domain && !isAggregatorHost(hunterRes.domain)) {
-      foundDomain = hunterRes.domain;
-    }
-    const candidateEmail = hunterRes.emails.find((item) => {
-      const dom = item.email.split("@")[1] || "";
-      return dom && !isAggregatorHost(dom);
-    })?.email;
+  const resolved = await resolveMultiProviderCompanyContact({
+    companyName: company.companyName,
+    locationHint: company.region || company.locality || "UK",
+    existingWebsite: company.website || undefined,
+  });
 
-    if (candidateEmail) {
-      const usedElsewhere = await CompaniesHouseCompany.countDocuments({
-        _id: { $ne: company._id },
-        contactEmail: candidateEmail.toLowerCase(),
-      });
-      if (usedElsewhere < 2) {
-        foundEmail = candidateEmail.toLowerCase();
-        contactSource = "hunter";
-      }
+  if (resolved.website) foundWebsite = resolved.website;
+  if (resolved.email) {
+    const usedElsewhere = await CompaniesHouseCompany.countDocuments({
+      _id: { $ne: company._id },
+      contactEmail: resolved.email,
+    });
+    if (usedElsewhere < 2) {
+      foundEmail = resolved.email;
+      contactSource = resolved.source || "multi_provider";
     }
-  } catch {
-    // Keep existing contact if Hunter fails
+  }
+  if (resolved.phone && !foundPhone) {
+    const usedElsewhere = await CompaniesHouseCompany.countDocuments({
+      _id: { $ne: company._id },
+      contactPhone: resolved.phone,
+    });
+    if (usedElsewhere < 2) {
+      foundPhone = resolved.phone;
+      contactSource = contactSource || resolved.source || "multi_provider";
+    }
   }
 
-  const website = foundDomain ? `https://${foundDomain}` : company.website;
-  const hasContacts = Boolean(foundEmail || company.contactPhone);
+  const website = foundWebsite;
+  const hasContacts = Boolean(foundEmail || foundPhone);
   const enrichmentOutcome = hasContacts
     ? "completed_with_contacts"
     : website
@@ -263,7 +271,7 @@ export async function enrichCompaniesHouseContacts(id: string) {
     registeredAddress: company.registeredAddress || undefined,
     website: website || undefined,
     contactEmail: foundEmail,
-    contactPhone: company.contactPhone || undefined,
+    contactPhone: foundPhone,
   });
 
   const updated = await CompaniesHouseCompany.findByIdAndUpdate(
@@ -274,6 +282,7 @@ export async function enrichCompaniesHouseContacts(id: string) {
         websiteVerified: Boolean(website),
         websiteStatus: website ? "website_active" : "no_website_found",
         contactEmail: foundEmail || undefined,
+        contactPhone: foundPhone || undefined,
         contactSource,
         enrichmentOutcome,
         leadScore,

@@ -261,7 +261,8 @@ export const WHY_CHOOSE_POINTS = [
 export const CONTACT_PLACEHOLDERS = {
   email: "info@aeternatechlabs.com",
   phone: "+91 9620177700",
-  address: "Suite Placeholder, Tech Park District, City — Postal Code",
+  address:
+    "Aeterna Tech Labs\nBaldwins Road, 2nd Floor, Novel Business Park 57, 13th Cross Rd, Adugodi, Koramangala, Bengaluru, Karnataka 560030",
   hours: "Monday – Friday, 9:30 AM – 6:30 PM IST (Configurable)",
 };
 

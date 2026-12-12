@@ -42,6 +42,7 @@ import { useToast } from '../../ui/ToastContext';
 import { LeadDetailModal } from './LeadDetailModal';
 import { KpppPanel } from './KpppPanel';
 import { CompaniesHousePanel } from './CompaniesHousePanel';
+import { SamGovPanel } from './SamGovPanel';
 
 interface IntelligenceHubProps {
   mode?: 'leads' | 'reports' | 'admin';
@@ -56,6 +57,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
   const [entityTab, setEntityTab] = useState<IntelEntityType>('company');
   const [showKpppTab, setShowKpppTab] = useState(false);
   const [showCompaniesHouseTab, setShowCompaniesHouseTab] = useState(false);
+  const [showSamGovTab, setShowSamGovTab] = useState(false);
   const [adminSection, setAdminSection] = useState<AdminSection>('sources');
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -967,11 +969,12 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                   onClick={() => {
                     setShowKpppTab(false);
                     setShowCompaniesHouseTab(false);
+                    setShowSamGovTab(false);
                     setEntityTab(item.key);
                     setPage(1);
                   }}
                   className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    !showKpppTab && !showCompaniesHouseTab && entityTab === item.key
+                    !showKpppTab && !showCompaniesHouseTab && !showSamGovTab && entityTab === item.key
                       ? 'bg-[#FCFBF8] text-[#181A17] font-semibold'
                       : 'text-[#52584D] hover:text-[#181A17]'
                   }`}
@@ -983,6 +986,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                 type="button"
                 onClick={() => {
                   setShowCompaniesHouseTab(false);
+                  setShowSamGovTab(false);
                   setShowKpppTab(true);
                 }}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
@@ -997,6 +1001,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                 type="button"
                 onClick={() => {
                   setShowKpppTab(false);
+                  setShowSamGovTab(false);
                   setShowCompaniesHouseTab(true);
                 }}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
@@ -1007,9 +1012,24 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
               >
                 Companies House
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowKpppTab(false);
+                  setShowCompaniesHouseTab(false);
+                  setShowSamGovTab(true);
+                }}
+                className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  showSamGovTab
+                    ? 'bg-[#FCFBF8] text-[#181A17] font-semibold'
+                    : 'text-[#52584D] hover:text-[#181A17]'
+                }`}
+              >
+                SAM.gov
+              </button>
             </div>
 
-            {!showKpppTab && !showCompaniesHouseTab && (
+            {!showKpppTab && !showCompaniesHouseTab && !showSamGovTab && (
               <div className="flex flex-wrap items-center gap-2">
                 <div className="inline-flex p-1 rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]">
                 {(
@@ -1057,7 +1077,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
             )}
           </div>
 
-          {!showKpppTab && !showCompaniesHouseTab && (
+          {!showKpppTab && !showCompaniesHouseTab && !showSamGovTab && (
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="w-4 h-4 text-[#52584D] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1090,6 +1110,8 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
           <KpppPanel />
         ) : showCompaniesHouseTab ? (
           <CompaniesHousePanel />
+        ) : showSamGovTab ? (
+          <SamGovPanel />
         ) : (
           <>
 

@@ -14,6 +14,9 @@ import { registerDailyJobSchedulers } from "../queues/scheduler";
 import { registerKpppSchedulers } from "../queues/kpppSchedulerHelper";
 import { ENRICHMENT_CONFIG } from "../constants/enrichment.constants";
 import { runEnrichmentDispatcherTick } from "../services/enrichmentDispatcher.service";
+import { enrichCompaniesHouseBatch } from "../services/companiesHouse.service";
+import { enrichSamGovBatch } from "../services/samGov.service";
+import { enrichKpppBatchContacts } from "../services/kppp.service";
 import { recoverGlobalAutomationFromProviderPause } from "../services/providerBudget.service";
 import {
   clearWorkerHeartbeat,
@@ -97,6 +100,16 @@ async function startWorkers() {
       if (res.queuedCount > 0) {
         console.log(
           `[dispatcher] Queued ${res.queuedCount} eligible record(s) (waiting=${res.waitingCount}, dailyRemaining=${res.budgetRemainingDaily}).`,
+        );
+      }
+      const [chRes, samRes, kpppRes] = await Promise.all([
+        enrichCompaniesHouseBatch(5).catch(() => ({ processed: 0, enriched: 0 })),
+        enrichSamGovBatch(5).catch(() => ({ processed: 0, enriched: 0 })),
+        enrichKpppBatchContacts(5).catch(() => ({ processed: 0, enrichedCount: 0 })),
+      ]);
+      if (chRes.enriched > 0 || samRes.enriched > 0 || kpppRes.enrichedCount > 0) {
+        console.log(
+          `[dispatcher] Auto-enriched contacts: companiesHouse=${chRes.enriched}/${chRes.processed}, samGov=${samRes.enriched}/${samRes.processed}, kppp=${kpppRes.enrichedCount}/${kpppRes.processed}`,
         );
       }
     } catch (err) {

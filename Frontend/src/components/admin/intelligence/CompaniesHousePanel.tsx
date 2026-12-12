@@ -94,6 +94,26 @@ export function CompaniesHousePanel() {
     void loadRecords(page === 1 && !query && !locationFilter && quickFilter === 'all');
   }, [page, quickFilter]);
 
+  useEffect(() => {
+    if (selected) return;
+    const timer = window.setInterval(() => {
+      void companiesHouseApi
+        .list({
+          q: query || undefined,
+          location: locationFilter || undefined,
+          quickFilter,
+          page,
+          pageSize,
+        })
+        .then((res) => {
+          setItems(res.items);
+          setTotal(res.pagination.total);
+        })
+        .catch(() => undefined);
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [page, quickFilter, query, locationFilter, selected]);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setPage(1);
