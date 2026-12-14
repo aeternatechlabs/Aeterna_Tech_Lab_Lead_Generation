@@ -7,6 +7,7 @@ import {
 } from "../integrations/samGov.client";
 import { isAggregatorHost } from "../integrations/tavily.client";
 import { resolveMultiProviderCompanyContact } from "./multiProviderContact.service";
+import { scheduleGoogleSheetsSectionSync } from "./googleSheetsSync.service";
 
 const SAM_SYNC_PAGE_KEY = "sam_gov:sync_page";
 
@@ -135,6 +136,9 @@ export async function syncSamGovLive(params: {
 
   if (added > 0) {
     void enrichSamGovBatch(5).catch(() => undefined);
+  }
+  if (added > 0 || updated > 0) {
+    scheduleGoogleSheetsSectionSync("SAM.gov");
   }
 
   return {

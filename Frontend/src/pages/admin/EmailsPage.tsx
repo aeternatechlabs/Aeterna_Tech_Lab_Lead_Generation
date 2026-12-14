@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Mail, Plus, RefreshCw, Send, Trash2 } from 'lucide-react';
 import { useCrm } from '../../context/CrmContext';
 import { EMAIL_TEMPLATES } from '../../data/mockData';
@@ -21,6 +22,26 @@ export function EmailsPage() {
   const [body, setBody] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [followUpDate, setFollowUpDate] = useState('');
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const compose = searchParams.get('compose');
+    const qTo = searchParams.get('to');
+    const qOrg = searchParams.get('orgName');
+    const qContact = searchParams.get('contactName');
+    const qSubject = searchParams.get('subject');
+    if (compose === '1' || qTo || qOrg) {
+      if (qTo) setTo(qTo);
+      if (qOrg) setOrgName(qOrg);
+      if (qContact) setContactName(qContact);
+      if (qSubject) {
+        setSubject(qSubject);
+      } else if (qOrg) {
+        setSubject(`Partnership Inquiry — ${qOrg}`);
+      }
+      setComposeOpen(true);
+    }
+  }, [searchParams]);
 
   const filtered = useMemo(() => {
     if (folder === 'all') return emails;

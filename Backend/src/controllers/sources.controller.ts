@@ -9,6 +9,12 @@ import {
 } from "../services/sourceSeed.service";
 import { findIndiaStateConfig } from "../constants/sources.constants";
 import {
+  ALL_GOOGLE_SHEET_SECTIONS,
+  getGoogleSheetsSyncConfig,
+  syncAllSectionsToGoogleSheet,
+  type GoogleSheetSection,
+} from "../services/googleSheetsSync.service";
+import {
   companySyncQueue,
   enqueueAllIndiaCompanySync,
   enqueueCompanySyncJob,
@@ -509,5 +515,40 @@ export const triggerLiveRefresh = async (req: Request, res: Response) => {
       queued,
       ...(queued.length === 0 ? { reason: "Sync already active or sources disabled." } : {}),
     },
+  });
+};
+
+export const getGoogleSheetsStatus = async (_req: Request, res: Response) => {
+  const cfg = getGoogleSheetsSyncConfig();
+  res.status(200).json({
+    success: true,
+    data: {
+      configured: cfg.configured,
+      mode: cfg.mode,
+      sections: ALL_GOOGLE_SHEET_SECTIONS,
+    },
+  });
+};
+
+export const triggerGoogleSheetsSync = async (req: Request, res: Response) => {
+  const { fullRefresh, sections } = (req.body || {}) as {
+    fullRefresh?: boolean;
+    sections?: GoogleSheetSection[];
+  };
+  const result = await syncAllSectionsToGoogleSheet({
+    fullRefresh: Boolean(fullRefresh),
+    sections,
+  });
+  if (!result.configured) {
+    throw new ApiError(
+      400,
+      "Google Sheets is not configured. Add GOOGLE_APPS_SCRIPT_WEBHOOK_URL or Service Account credentials to Backend/.env.",
+      "GOOGLE_SHEETS_NOT_CONFIGURED",
+    );
+  }
+  res.status(200).json({
+    success: true,
+    message: "Google Sheets section-by-section sync completed.",
+    data: result,
   });
 };

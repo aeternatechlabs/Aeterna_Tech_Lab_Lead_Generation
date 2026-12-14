@@ -23,6 +23,10 @@ import {
   type KpppTenderRecord,
 } from '../../../services/kpppApi';
 import { useCrm } from '../../../context/CrmContext';
+import {
+  LeadComposeEmailModal,
+  type LeadComposeTarget,
+} from './LeadComposeEmailModal';
 import { useToast } from '../../ui/ToastContext';
 import { Modal } from '../../ui/Modal';
 
@@ -67,6 +71,7 @@ function statusBadgeClass(status: KpppStatusLabel): string {
 export function KpppPanel() {
   const { admins } = useCrm();
   const { addToast } = useToast();
+  const [composeTarget, setComposeTarget] = useState<LeadComposeTarget | null>(null);
 
   const [statusData, setStatusData] = useState<KpppStatusResponse | null>(null);
   const [items, setItems] = useState<KpppTenderRecord[]>([]);
@@ -893,9 +898,17 @@ export function KpppPanel() {
                       </p>
                       <p className="mt-0.5">
                         Email:{' '}
-                        <span className={t.contactEmail ? 'text-[#181A17] font-medium' : ''}>
-                          {t.contactEmail || 'Not provided'}
-                        </span>
+                        {t.contactEmail ? (
+                          <a
+                            href={`mailto:${t.contactEmail}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[#181A17] font-medium hover:underline"
+                          >
+                            {t.contactEmail}
+                          </a>
+                        ) : (
+                          <span>Not provided</span>
+                        )}
                       </p>
                       <p className="mt-0.5">
                         Phone:{' '}
@@ -940,6 +953,20 @@ export function KpppPanel() {
                     {/* Action */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          title={t.contactEmail ? `Send email to ${t.contactEmail}` : `Compose email for ${t.department || t.title}`}
+                          onClick={() =>
+                            setComposeTarget({
+                              to: t.contactEmail || undefined,
+                              contactName: t.contactPerson || undefined,
+                              orgName: t.department || t.title,
+                            })
+                          }
+                          className="p-2 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] text-[#181A17] hover:bg-[#E5ECD9]"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                        </button>
                         <button
                           type="button"
                           title="View Details"
@@ -1468,6 +1495,10 @@ export function KpppPanel() {
           </div>
         </div>
       </Modal>
+      <LeadComposeEmailModal
+        target={composeTarget}
+        onClose={() => setComposeTarget(null)}
+      />
     </div>
   );
 }

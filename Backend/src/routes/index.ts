@@ -12,6 +12,8 @@ import careerAdminRoutes from "./career.admin.routes";
 import kpppRoutes from "./kppp.routes";
 import companiesHouseRoutes from "./companiesHouse.routes";
 import samGovRoutes from "./samGov.routes";
+import coloradoSosRoutes from "./coloradoSos.routes";
+import tenderbRoutes from "./tenderb.routes";
 
 const router = Router();
 
@@ -22,6 +24,8 @@ router.use("/careers", careerPublicRoutes);
 router.use("/kppp", kpppRoutes);
 router.use("/companies-house", companiesHouseRoutes);
 router.use("/sam-gov", samGovRoutes);
+router.use("/colorado-sos", coloradoSosRoutes);
+router.use("/tenderb", tenderbRoutes);
 router.use("/sources", sourcesRoutes);
 router.use("/jobs", jobsRoutes);
 router.use("/suppression", suppressionRoutes);

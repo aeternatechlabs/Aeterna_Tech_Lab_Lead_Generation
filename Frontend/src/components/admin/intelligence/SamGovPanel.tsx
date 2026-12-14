@@ -6,6 +6,7 @@ import {
   Download,
   ExternalLink,
   Loader2,
+  Mail,
   MoreHorizontal,
   RefreshCw,
   Search,
@@ -15,9 +16,14 @@ import {
 import { samGovApi, type SamGovRecord } from '../../../services/samGovApi';
 import { useToast } from '../../ui/ToastContext';
 import { EmptyState } from '../../ui/EmptyState';
+import {
+  LeadComposeEmailModal,
+  type LeadComposeTarget,
+} from './LeadComposeEmailModal';
 
 export function SamGovPanel() {
   const { addToast } = useToast();
+  const [composeTarget, setComposeTarget] = useState<LeadComposeTarget | null>(null);
 
   const [items, setItems] = useState<SamGovRecord[]>([]);
   const [total, setTotal] = useState(0);
@@ -480,13 +486,24 @@ export function SamGovPanel() {
                         </p>
                       </td>
                       <td className="py-3.5 px-4">
-                        {hasContact ? (
+                        {hasContact || row.website ? (
                           <div className="space-y-0.5 text-xs">
                             {row.contactEmail && (
                               <p className="text-[#181A17] font-medium">{row.contactEmail}</p>
                             )}
                             {row.contactPhone && (
                               <p className="font-mono text-[#52584D]">{row.contactPhone}</p>
+                            )}
+                            {row.website && (
+                              <a
+                                href={/^https?:\/\//i.test(row.website) ? row.website : `https://${row.website}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-block text-[#39462D] hover:underline break-all"
+                              >
+                                {row.website.replace(/^https?:\/\//i, '')}
+                              </a>
                             )}
                           </div>
                         ) : row.pocName ? (
@@ -506,6 +523,20 @@ export function SamGovPanel() {
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            title={row.contactEmail ? `Send email to ${row.contactEmail}` : `Compose email for ${row.legalBusinessName}`}
+                            onClick={() =>
+                              setComposeTarget({
+                                to: row.contactEmail || undefined,
+                                contactName: row.pocName || undefined,
+                                orgName: row.legalBusinessName,
+                              })
+                            }
+                            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] text-[#181A17] hover:bg-[#E5ECD9]"
+                          >
+                            <Mail className="w-4 h-4" />
+                          </button>
                           <button
                             type="button"
                             disabled={isRunning}
@@ -722,6 +753,10 @@ export function SamGovPanel() {
           </div>
         </div>
       )}
+      <LeadComposeEmailModal
+        target={composeTarget}
+        onClose={() => setComposeTarget(null)}
+      />
     </div>
   );
 }

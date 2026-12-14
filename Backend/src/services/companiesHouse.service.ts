@@ -8,6 +8,7 @@ import {
 import { searchHunterCompanyEmails } from "../integrations/hunter.client";
 import { isAggregatorHost } from "../integrations/tavily.client";
 import { resolveMultiProviderCompanyContact } from "./multiProviderContact.service";
+import { scheduleGoogleSheetsSectionSync } from "./googleSheetsSync.service";
 
 const CH_SYNC_OFFSET_KEY = "companies_house:sync_offset";
 
@@ -126,6 +127,9 @@ export async function syncCompaniesHouseLive(params: {
 
   if (added > 0) {
     void enrichCompaniesHouseBatch(5).catch(() => undefined);
+  }
+  if (added > 0 || updated > 0) {
+    scheduleGoogleSheetsSectionSync("Companies House");
   }
 
   return {
