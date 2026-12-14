@@ -499,6 +499,40 @@ function buildKpppFilter(query: Record<string, unknown>) {
     filter.submissionDeadline = closeFilter;
   }
 
+  const quickFilter = String(query.quickFilter ?? "").trim();
+  if (quickFilter === "ready") {
+    filter.$and = [
+      ...((filter.$and as Record<string, unknown>[]) || []),
+      {
+        $or: [
+          { contactEmail: { $nin: [null, ""] } },
+          { contactPhone: { $nin: [null, ""] } },
+        ],
+      },
+    ];
+  } else if (quickFilter === "pending") {
+    filter.$and = [
+      ...((filter.$and as Record<string, unknown>[]) || []),
+      {
+        $and: [
+          { $or: [{ contactEmail: null }, { contactEmail: "" }, { contactEmail: { $exists: false } }] },
+          { $or: [{ contactPhone: null }, { contactPhone: "" }, { contactPhone: { $exists: false } }] },
+        ],
+      },
+    ];
+  } else if (quickFilter === "needs_website") {
+    filter.$and = [
+      ...((filter.$and as Record<string, unknown>[]) || []),
+      {
+        $or: [
+          { contactEmail: null },
+          { contactEmail: "" },
+          { contactEmail: { $exists: false } },
+        ],
+      },
+    ];
+  }
+
   return filter;
 }
 

@@ -3,6 +3,8 @@ import {
   Calendar,
   Check,
   Database,
+  Eye,
+  EyeOff,
   KeyRound,
   Link2,
   Mail,
@@ -49,6 +51,8 @@ export function SettingsPage() {
   const [avatarTone, setAvatarTone] = useState<BrandToneKey>('coral');
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
 
   // Invite Admin & Confirmations
   const [inviteEmail, setInviteEmail] = useState('');
@@ -274,25 +278,45 @@ export function SettingsPage() {
                   <label className="block text-xs font-semibold text-[#181A17] mb-1">
                     Current password
                   </label>
-                  <input
-                    type="password"
-                    value={currentPw}
-                    onChange={(e) => setCurrentPw(e.target.value)}
-                    placeholder="Enter current password"
-                    className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showCurrentPw ? 'text' : 'password'}
+                      value={currentPw}
+                      onChange={(e) => setCurrentPw(e.target.value)}
+                      placeholder="Enter current password"
+                      className="w-full min-h-[40px] pl-3.5 pr-10 py-2 text-sm rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPw((v) => !v)}
+                      aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#52584D] hover:text-[#181A17]"
+                    >
+                      {showCurrentPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#181A17] mb-1">
                     New password
                   </label>
-                  <input
-                    type="password"
-                    value={newPw}
-                    onChange={(e) => setNewPw(e.target.value)}
-                    placeholder="At least 8 characters"
-                    className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showNewPw ? 'text' : 'password'}
+                      value={newPw}
+                      onChange={(e) => setNewPw(e.target.value)}
+                      placeholder="At least 8 characters"
+                      className="w-full min-h-[40px] pl-3.5 pr-10 py-2 text-sm rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPw((v) => !v)}
+                      aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#52584D] hover:text-[#181A17]"
+                    >
+                      {showNewPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="submit"

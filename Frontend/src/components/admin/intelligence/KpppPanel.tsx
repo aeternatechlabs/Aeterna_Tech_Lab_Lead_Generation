@@ -27,6 +27,7 @@ import {
   LeadComposeEmailModal,
   type LeadComposeTarget,
 } from './LeadComposeEmailModal';
+import { PaginationBar } from '../../ui/PaginationBar';
 import { useToast } from '../../ui/ToastContext';
 import { Modal } from '../../ui/Modal';
 
@@ -93,6 +94,9 @@ export function KpppPanel() {
   const [department, setDepartment] = useState<string>('all');
   const [district, setDistrict] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [quickFilter, setQuickFilter] = useState<
+    'all' | 'needs_website' | 'ready' | 'pending'
+  >('all');
   const [assignedTo, setAssignedTo] = useState<string>('all');
   const [minValue, setMinValue] = useState('');
   const [maxValue, setMaxValue] = useState('');
@@ -154,6 +158,7 @@ export function KpppPanel() {
     department,
     district,
     status: statusFilter,
+    quickFilter: quickFilter === 'all' ? undefined : quickFilter,
     assignedTo,
     minValue,
     maxValue,
@@ -207,6 +212,7 @@ export function KpppPanel() {
     department,
     district,
     statusFilter,
+    quickFilter,
     assignedTo,
     sortBy,
     sortOrder,
@@ -728,6 +734,35 @@ export function KpppPanel() {
           </button>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex p-1 rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]">
+            {(
+              [
+                { key: 'all', label: 'All' },
+                { key: 'needs_website', label: 'Needs website' },
+                { key: 'ready', label: 'Ready to contact' },
+                { key: 'pending', label: 'Not yet researched' },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => {
+                  setQuickFilter(f.key);
+                  setPage(1);
+                }}
+                className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                  quickFilter === f.key
+                    ? 'bg-[#E5ECD9] text-[#39462D] font-semibold'
+                    : 'text-[#52584D] hover:text-[#181A17]'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {showAdvancedFilters && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 border-t border-[#D8D2C2]">
             <select
@@ -1003,29 +1038,13 @@ export function KpppPanel() {
         )}
 
         {/* Pagination */}
-        <div className="px-4 py-3 bg-[#F7F5EF] border-t border-[#D8D2C2] flex items-center justify-between text-xs text-[#52584D]">
-          <span>
-            Showing page <strong className="text-[#181A17]">{page}</strong> of{' '}
-            <strong className="text-[#181A17]">{totalPages}</strong> ({total} tenders)
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] text-[#181A17] disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1.5 rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] text-[#181A17] disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
+        <div className="px-4 py-3 bg-[#F7F5EF] border-t border-[#D8D2C2]">
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            onPageChange={setPage}
+          />
         </div>
       </div>
 

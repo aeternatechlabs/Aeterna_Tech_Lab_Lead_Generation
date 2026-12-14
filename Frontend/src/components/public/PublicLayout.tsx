@@ -43,7 +43,7 @@ export function PublicLayout() {
   return (
     <div className="min-h-dvh w-full flex flex-col bg-[#F7F5EF] text-[#181A17] overflow-x-hidden">
       {/* Top Bar Contract: [Brand Wordmark] — [4 nav links] — [Contact Us CTA] */}
-      <header className="sticky top-0 z-40 w-full bg-[#F7F5EF]/95 backdrop-blur-md border-b border-[#D8D2C2]">
+      <header className="fixed top-0 left-0 right-0 z-40 w-full bg-[#F7F5EF]/95 backdrop-blur-md border-b border-[#D8D2C2]">
         <div className="w-full px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-8">
           <Link
             to="/"
@@ -147,7 +147,7 @@ export function PublicLayout() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full">
+      <main className="flex-1 w-full pt-16">
         <Outlet />
       </main>
 

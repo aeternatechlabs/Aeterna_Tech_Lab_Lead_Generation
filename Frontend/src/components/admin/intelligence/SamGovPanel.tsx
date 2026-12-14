@@ -16,6 +16,7 @@ import {
 import { samGovApi, type SamGovRecord } from '../../../services/samGovApi';
 import { useToast } from '../../ui/ToastContext';
 import { EmptyState } from '../../ui/EmptyState';
+import { PaginationBar } from '../../ui/PaginationBar';
 import {
   LeadComposeEmailModal,
   type LeadComposeTarget,
@@ -613,31 +614,12 @@ export function SamGovPanel() {
           </div>
 
           {/* Bottom Pagination */}
-          <div className="flex items-center justify-between text-xs text-[#52584D]">
-            <span>
-              Showing page <strong className="text-[#181A17]">{page}</strong> of{' '}
-              <strong className="text-[#181A17]">{totalPages}</strong> ({total.toLocaleString()}{' '}
-              total)
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] font-medium text-[#181A17] disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] font-medium text-[#181A17] disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
-          </div>
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            onPageChange={setPage}
+          />
         </>
       )}
 
