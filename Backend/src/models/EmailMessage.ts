@@ -21,6 +21,7 @@ const emailMessageSchema = new Schema(
     },
     templateUsed: { type: String },
     followUpDate: { type: String },
+    bannerRegion: { type: String, enum: ["india", "international"] },
     providerMessageId: { type: String, trim: true },
     deliveryError: { type: String, trim: true },
     source: {

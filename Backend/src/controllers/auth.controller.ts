@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type { Request, Response } from "express";
 
 import {
@@ -201,5 +202,152 @@ export const changePassword = async (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     message: "Password updated successfully.",
+  });
+};
+
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
+
+function hashResetToken(rawToken: string): string {
+  return crypto.createHash("sha256").update(rawToken).digest("hex");
+}
+
+// Request password reset link via Resend
+export const forgotPassword = async (req: Request, res: Response) => {
+  const { email } = (req.body || {}) as { email?: string };
+  const cleanEmail = String(email || "").trim().toLowerCase();
+
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new ApiError(
+      400,
+      "Please enter a valid administrator email address.",
+      "INVALID_EMAIL",
+    );
+  }
+
+  if (!isResendConfigured()) {
+    throw new ApiError(
+      503,
+      "Email service is not configured (RESEND_API_KEY missing).",
+      "EMAIL_NOT_CONFIGURED",
+    );
+  }
+
+  const genericMessage =
+    "If an active administrator account exists for that email, a password reset link has been sent.";
+
+  const admin = await Admin.findOne({ email: cleanEmail, isActive: true });
+  if (!admin) {
+    res.status(200).json({ success: true, message: genericMessage });
+    return;
+  }
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  admin.resetPasswordTokenHash = hashResetToken(rawToken);
+  admin.resetPasswordExpiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+  await admin.save();
+
+  const frontendBase = String(
+    process.env.FRONTEND_URL || "http://localhost:5173",
+  ).replace(/\/$/, "");
+  const resetUrl = `${frontendBase}/admin/reset-password?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(cleanEmail)}`;
+
+  const subject = "Reset your Aeterna Tech Labs Admin password";
+  const text = `Hello ${admin.name || "Administrator"},\n\nWe received a request to reset your Aeterna Tech Labs Admin Dashboard password.\n\nClick or open this link to set a new password (valid for 15 minutes):\n${resetUrl}\n\nIf you did not request this reset, you can safely ignore this email.`;
+  const html = buildProfessionalEmailHtml({
+    subject,
+    body: text,
+    contactName: admin.name,
+    organisationName: "Admin Security",
+    includeBanner: false,
+  });
+
+  const sendRes = await sendEmailWithResend({
+    to: cleanEmail,
+    subject,
+    text,
+    html,
+  });
+
+  if (!sendRes.success) {
+    admin.resetPasswordTokenHash = undefined;
+    admin.resetPasswordExpiresAt = undefined;
+    await admin.save();
+    console.error("[auth.forgotPassword] Resend delivery failed:", sendRes.error);
+    throw new ApiError(
+      502,
+      sendRes.error || "Failed to send password reset email.",
+      "EMAIL_SEND_FAILED",
+    );
+  }
+
+  res.status(200).json({ success: true, message: genericMessage });
+};
+
+// Complete password reset using one-time token
+export const resetPassword = async (req: Request, res: Response) => {
+  const { email, token, newPassword } = (req.body || {}) as {
+    email?: string;
+    token?: string;
+    newPassword?: string;
+  };
+
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const rawToken = String(token || "").trim();
+
+  if (!cleanEmail || !rawToken) {
+    throw new ApiError(
+      400,
+      "Reset link is invalid or incomplete.",
+      "INVALID_RESET_TOKEN",
+    );
+  }
+
+  if (!newPassword || newPassword.length < 8) {
+    throw new ApiError(
+      400,
+      "New password must be at least 8 characters long.",
+      "INVALID_PASSWORD",
+    );
+  }
+
+  const admin = await Admin.findOne({ email: cleanEmail, isActive: true }).select(
+    "+resetPasswordTokenHash +resetPasswordExpiresAt",
+  );
+
+  if (
+    !admin ||
+    !admin.resetPasswordTokenHash ||
+    !admin.resetPasswordExpiresAt ||
+    admin.resetPasswordExpiresAt.getTime() < Date.now()
+  ) {
+    throw new ApiError(
+      400,
+      "This password reset link is invalid or has expired.",
+      "INVALID_RESET_TOKEN",
+    );
+  }
+
+  const expectedBuf = Buffer.from(admin.resetPasswordTokenHash, "hex");
+  const actualBuf = Buffer.from(hashResetToken(rawToken), "hex");
+  const matches =
+    expectedBuf.length === actualBuf.length &&
+    crypto.timingSafeEqual(expectedBuf, actualBuf);
+
+  if (!matches) {
+    throw new ApiError(
+      400,
+      "This password reset link is invalid or has expired.",
+      "INVALID_RESET_TOKEN",
+    );
+  }
+
+  admin.passwordHash = await hashPassword(newPassword);
+  admin.resetPasswordTokenHash = undefined;
+  admin.resetPasswordExpiresAt = undefined;
+  await admin.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Your password has been reset. You can now sign in.",
   });
 };

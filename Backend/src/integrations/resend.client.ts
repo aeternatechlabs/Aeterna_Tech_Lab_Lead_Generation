@@ -1,4 +1,17 @@
+import fs from "fs";
+import path from "path";
+
 const RESEND_API_URL = "https://api.resend.com/emails";
+
+export type EmailBannerRegion = "india" | "international";
+export type EmailBannerRegionPreference = "auto" | EmailBannerRegion;
+
+export interface ResendAttachment {
+  filename: string;
+  content: string;
+  content_id?: string;
+  content_type?: string;
+}
 
 export interface SendEmailInput {
   to: string;
@@ -7,6 +20,147 @@ export interface SendEmailInput {
   html?: string;
   from?: string;
   replyTo?: string;
+  attachments?: ResendAttachment[];
+}
+
+const INDIA_EMAIL_TLDS = [
+  ".in",
+  ".co.in",
+  ".gov.in",
+  ".nic.in",
+  ".ac.in",
+  ".edu.in",
+  ".org.in",
+  ".net.in",
+  ".res.in",
+  ".gen.in",
+  ".ind.in",
+];
+
+const INDIA_ORG_KEYWORDS = [
+  "private limited",
+  "pvt ltd",
+  "pvt. ltd",
+  "pvt.ltd",
+  "llp",
+  "india",
+  "indian",
+  "bengaluru",
+  "bangalore",
+  "mumbai",
+  "delhi",
+  "new delhi",
+  "pune",
+  "hyderabad",
+  "chennai",
+  "kolkata",
+  "ahmedabad",
+  "jaipur",
+  "surat",
+  "noida",
+  "gurugram",
+  "gurgaon",
+  "kochi",
+  "indore",
+  "nagpur",
+  "karnataka",
+  "maharashtra",
+  "tamil nadu",
+  "telangana",
+  "gujarat",
+  "kerala",
+  "uttar pradesh",
+  "rajasthan",
+  "haryana",
+  "punjab",
+  "odisha",
+  "west bengal",
+  "andhra pradesh",
+  "madhya pradesh",
+  "bihar",
+  "assam",
+  "kppp",
+  "government of karnataka",
+  "bharat",
+];
+
+const BANNER_FILES: Record<EmailBannerRegion, string> = {
+  india: "aeterna-india-banner.jpg",
+  international: "aeterna-international-banner.jpg",
+};
+
+const BANNER_CONTENT_ID = "aeterna-banner";
+
+export function detectEmailBannerRegion(params: {
+  to?: string;
+  organisationName?: string;
+  region?: EmailBannerRegionPreference | string | null;
+}): EmailBannerRegion {
+  const pref = String(params.region || "").trim().toLowerCase();
+  if (pref === "india") return "india";
+  if (pref === "international") return "international";
+
+  const email = String(params.to || "").trim().toLowerCase();
+  const domain = email.includes("@") ? email.split("@").pop() || "" : "";
+  if (domain && INDIA_EMAIL_TLDS.some((tld) => domain.endsWith(tld))) {
+    return "india";
+  }
+
+  const org = String(params.organisationName || "").trim().toLowerCase();
+  if (org && INDIA_ORG_KEYWORDS.some((kw) => org.includes(kw))) {
+    return "india";
+  }
+
+  return "international";
+}
+
+function resolveBannerFilePath(region: EmailBannerRegion): string | null {
+  const filename = BANNER_FILES[region];
+  const candidates = [
+    path.resolve(__dirname, "../../assets/banners", filename),
+    path.resolve(process.cwd(), "assets/banners", filename),
+    path.resolve(process.cwd(), "Backend/assets/banners", filename),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+const bannerBase64Cache = new Map<
+  EmailBannerRegion,
+  { mtimeMs: number; content: string }
+>();
+
+export function loadEmailBannerAttachment(
+  region: EmailBannerRegion,
+): ResendAttachment | null {
+  const filePath = resolveBannerFilePath(region);
+  if (!filePath) return null;
+  try {
+    const stat = fs.statSync(filePath);
+    const cached = bannerBase64Cache.get(region);
+    if (!cached || cached.mtimeMs !== stat.mtimeMs) {
+      const content = fs.readFileSync(filePath).toString("base64");
+      bannerBase64Cache.set(region, { mtimeMs: stat.mtimeMs, content });
+      return {
+        filename: BANNER_FILES[region],
+        content,
+        content_id: BANNER_CONTENT_ID,
+        content_type: "image/jpeg",
+      };
+    }
+    return {
+      filename: BANNER_FILES[region],
+      content: cached.content,
+      content_id: BANNER_CONTENT_ID,
+      content_type: "image/jpeg",
+    };
+  } catch {
+    return null;
+  }
 }
 
 export interface SendEmailResult {
@@ -30,6 +184,14 @@ export function getResendFromAddress(fallback?: string): string {
     return fallback;
   }
   return "Aeterna Tech Labs <onboarding@resend.dev>";
+}
+
+export function getResendReplyToAddress(override?: string): string | undefined {
+  const trimmedOverride = String(override || "").trim();
+  if (trimmedOverride && trimmedOverride.includes("@")) return trimmedOverride;
+  const configured = String(process.env.RESEND_REPLY_TO || "").trim();
+  if (configured && configured.includes("@")) return configured;
+  return undefined;
 }
 
 function escapeHtml(value: string): string {
@@ -65,18 +227,35 @@ export function buildProfessionalEmailHtml(params: {
   organisationName?: string;
   senderEmail?: string;
   followUpDate?: string;
+  bannerRegion?: EmailBannerRegion;
+  includeBanner?: boolean;
 }): string {
   const safeSubject = escapeHtml(params.subject);
   const safeOrg = params.organisationName
     ? escapeHtml(params.organisationName)
     : "";
-  const safeSender = escapeHtml(params.senderEmail || "contact@aeterna.tech");
+  const safeSender = escapeHtml(
+    getResendReplyToAddress() || params.senderEmail || "contact@aeterna.tech",
+  );
   const bodyHtml = formatBodyParagraphsHtml(params.body);
   const followUpHtml = params.followUpDate
     ? `<div style="margin:18px 0 0 0;padding:12px 14px;background-color:#F7F5EF;border-left:3px solid #E8412C;border-radius:6px;font-size:13px;color:#52584D;">
         <strong style="color:#181A17;">Follow-up scheduled:</strong> ${escapeHtml(params.followUpDate)}
       </div>`
     : "";
+  const bannerLabel =
+    params.bannerRegion === "india"
+      ? "Aeterna Tech Labs — India Edition"
+      : "Aeterna Tech Labs — International Edition";
+  const bannerHtml =
+    params.bannerRegion && params.includeBanner !== false
+      ? `<!-- Edition Banner -->
+          <tr>
+            <td style="padding:0 16px 24px 16px;">
+              <img src="cid:${BANNER_CONTENT_ID}" alt="${escapeHtml(bannerLabel)}" width="568" style="width:100%;max-width:568px;height:auto;display:block;border:0;border-radius:10px;" />
+            </td>
+          </tr>`
+      : "";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -113,6 +292,8 @@ export function buildProfessionalEmailHtml(params: {
               ${followUpHtml}
             </td>
           </tr>
+
+          ${bannerHtml}
 
           <!-- Signature -->
           <tr>
@@ -154,6 +335,8 @@ export async function sendEmailWithResend(
     };
   }
 
+  const resolvedReplyTo = getResendReplyToAddress(input.replyTo);
+
   try {
     const res = await fetch(RESEND_API_URL, {
       method: "POST",
@@ -167,7 +350,10 @@ export async function sendEmailWithResend(
         subject: input.subject,
         text: input.text,
         ...(input.html ? { html: input.html } : {}),
-        ...(input.replyTo ? { reply_to: input.replyTo } : {}),
+        ...(resolvedReplyTo ? { reply_to: resolvedReplyTo } : {}),
+        ...(input.attachments && input.attachments.length > 0
+          ? { attachments: input.attachments }
+          : {}),
       }),
       signal: AbortSignal.timeout(15_000),
     });

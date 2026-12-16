@@ -180,6 +180,7 @@ export interface CallLog {
 
 export type EmailFolder = 'inbox' | 'sent' | 'follow-ups' | 'failed';
 export type EmailDeliveryStatus = 'Delivered' | 'Sent' | 'Received' | 'Failed' | 'Scheduled';
+export type EmailBannerRegionPreference = 'auto' | 'india' | 'international';
 
 export interface EmailMessage {
   id: string;
@@ -194,6 +195,8 @@ export interface EmailMessage {
   deliveryStatus: EmailDeliveryStatus;
   templateUsed?: string;
   followUpDate?: string;
+  includeBanner?: boolean;
+  bannerRegion?: EmailBannerRegionPreference;
 }
 
 export interface EmailTemplate {

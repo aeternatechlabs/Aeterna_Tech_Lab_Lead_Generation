@@ -37,6 +37,16 @@ const adminSchema = new Schema(
     lastLoginAt: {
       type: Date,
     },
+
+    resetPasswordTokenHash: {
+      type: String,
+      select: false,
+    },
+
+    resetPasswordExpiresAt: {
+      type: Date,
+      select: false,
+    },
   },
   { timestamps: true },
 );

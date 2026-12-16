@@ -47,6 +47,7 @@ import { CompaniesHousePanel } from './CompaniesHousePanel';
 import { SamGovPanel } from './SamGovPanel';
 import { ColoradoSosPanel } from './ColoradoSosPanel';
 import { TenderbPanel } from './TenderbPanel';
+import { ManualLeadsPanel } from './ManualLeadsPanel';
 import {
   LeadComposeEmailModal,
   type LeadComposeTarget,
@@ -69,6 +70,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
   const [showSamGovTab, setShowSamGovTab] = useState(false);
   const [showColoradoSosTab, setShowColoradoSosTab] = useState(false);
   const [showTenderbTab, setShowTenderbTab] = useState(false);
+  const [showManualTab, setShowManualTab] = useState(false);
   const [adminSection, setAdminSection] = useState<AdminSection>('sources');
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -983,11 +985,12 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                     setShowSamGovTab(false);
                     setShowColoradoSosTab(false);
                     setShowTenderbTab(false);
+                    setShowManualTab(false);
                     setEntityTab(item.key);
                     setPage(1);
                   }}
                   className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    !showKpppTab && !showCompaniesHouseTab && !showSamGovTab && !showColoradoSosTab && !showTenderbTab && entityTab === item.key
+                    !showKpppTab && !showCompaniesHouseTab && !showSamGovTab && !showColoradoSosTab && !showTenderbTab && !showManualTab && entityTab === item.key
                       ? 'bg-[#FCFBF8] text-[#181A17] font-semibold'
                       : 'text-[#52584D] hover:text-[#181A17]'
                   }`}
@@ -1002,6 +1005,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                   setShowSamGovTab(false);
                   setShowColoradoSosTab(false);
                   setShowTenderbTab(false);
+                  setShowManualTab(false);
                   setShowKpppTab(true);
                 }}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
@@ -1019,6 +1023,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                   setShowSamGovTab(false);
                   setShowColoradoSosTab(false);
                   setShowTenderbTab(false);
+                  setShowManualTab(false);
                   setShowCompaniesHouseTab(true);
                 }}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
@@ -1036,6 +1041,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                   setShowCompaniesHouseTab(false);
                   setShowColoradoSosTab(false);
                   setShowTenderbTab(false);
+                  setShowManualTab(false);
                   setShowSamGovTab(true);
                 }}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
@@ -1053,6 +1059,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                   setShowCompaniesHouseTab(false);
                   setShowSamGovTab(false);
                   setShowTenderbTab(false);
+                  setShowManualTab(false);
                   setShowColoradoSosTab(true);
                 }}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
@@ -1070,6 +1077,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                   setShowCompaniesHouseTab(false);
                   setShowSamGovTab(false);
                   setShowColoradoSosTab(false);
+                  setShowManualTab(false);
                   setShowTenderbTab(true);
                 }}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
@@ -1080,9 +1088,27 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
               >
                 TenderB
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowKpppTab(false);
+                  setShowCompaniesHouseTab(false);
+                  setShowSamGovTab(false);
+                  setShowColoradoSosTab(false);
+                  setShowTenderbTab(false);
+                  setShowManualTab(true);
+                }}
+                className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  showManualTab
+                    ? 'bg-[#FCFBF8] text-[#181A17] font-semibold'
+                    : 'text-[#52584D] hover:text-[#181A17]'
+                }`}
+              >
+                Manual
+              </button>
             </div>
 
-            {!showKpppTab && !showCompaniesHouseTab && !showSamGovTab && !showColoradoSosTab && !showTenderbTab && (
+            {!showKpppTab && !showCompaniesHouseTab && !showSamGovTab && !showColoradoSosTab && !showTenderbTab && !showManualTab && (
               <div className="flex flex-wrap items-center gap-2">
                 <div className="inline-flex p-1 rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]">
                 {(
@@ -1130,7 +1156,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
             )}
           </div>
 
-          {!showKpppTab && !showCompaniesHouseTab && !showSamGovTab && !showColoradoSosTab && !showTenderbTab && (
+          {!showKpppTab && !showCompaniesHouseTab && !showSamGovTab && !showColoradoSosTab && !showTenderbTab && !showManualTab && (
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="w-4 h-4 text-[#52584D] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1169,6 +1195,8 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
           <ColoradoSosPanel />
         ) : showTenderbTab ? (
           <TenderbPanel />
+        ) : showManualTab ? (
+          <ManualLeadsPanel />
         ) : (
           <>
 
@@ -1320,6 +1348,7 @@ export function IntelligenceHub({ mode = 'leads' }: IntelligenceHubProps) {
                                 setComposeTarget({
                                   to: row.primaryEmail || undefined,
                                   orgName: row.name,
+                                  bannerRegion: 'india',
                                 })
                               }
                               className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] text-[#181A17] hover:bg-[#E5ECD9]"

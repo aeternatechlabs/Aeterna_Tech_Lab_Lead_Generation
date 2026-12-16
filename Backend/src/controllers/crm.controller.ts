@@ -19,7 +19,9 @@ import {
 } from "../integrations/calcom.client";
 import {
   buildProfessionalEmailHtml,
+  detectEmailBannerRegion,
   isResendConfigured,
+  loadEmailBannerAttachment,
   sendEmailWithResend,
 } from "../integrations/resend.client";
 
@@ -536,7 +538,19 @@ export const createEmailLog = async (req: Request, res: Response) => {
   let providerMessageId: string | undefined;
   let deliveryError: string | undefined;
 
+  const includeBanner = body.includeBanner === true;
+  const resolvedBannerRegion = includeBanner
+    ? detectEmailBannerRegion({
+        to,
+        organisationName,
+        region: body.bannerRegion ? String(body.bannerRegion) : "auto",
+      })
+    : undefined;
+
   if (isResendConfigured()) {
+    const bannerAttachment = resolvedBannerRegion
+      ? loadEmailBannerAttachment(resolvedBannerRegion)
+      : null;
     const html = buildProfessionalEmailHtml({
       subject,
       body: textBody,
@@ -544,6 +558,8 @@ export const createEmailLog = async (req: Request, res: Response) => {
       organisationName,
       senderEmail: from,
       followUpDate,
+      bannerRegion: bannerAttachment ? resolvedBannerRegion : undefined,
+      includeBanner: Boolean(bannerAttachment),
     });
     const sendRes = await sendEmailWithResend({
       to,
@@ -551,6 +567,7 @@ export const createEmailLog = async (req: Request, res: Response) => {
       text: textBody,
       html,
       from,
+      attachments: bannerAttachment ? [bannerAttachment] : undefined,
     });
     if (sendRes.success) {
       deliveryStatus = "Sent";
@@ -575,6 +592,7 @@ export const createEmailLog = async (req: Request, res: Response) => {
     deliveryStatus,
     templateUsed: body.templateUsed ? String(body.templateUsed) : undefined,
     followUpDate,
+    bannerRegion: resolvedBannerRegion,
     providerMessageId,
     deliveryError,
     source: "admin_compose",
@@ -606,7 +624,16 @@ export const retryEmailLog = async (req: Request, res: Response) => {
   let providerMessageId: string | undefined;
   let deliveryError: string | undefined;
 
+  const resolvedBannerRegion =
+    existing.bannerRegion === "india" ||
+    existing.bannerRegion === "international"
+      ? existing.bannerRegion
+      : undefined;
+
   if (isResendConfigured()) {
+    const bannerAttachment = resolvedBannerRegion
+      ? loadEmailBannerAttachment(resolvedBannerRegion)
+      : null;
     const html = buildProfessionalEmailHtml({
       subject: existing.subject,
       body: existing.body,
@@ -614,6 +641,8 @@ export const retryEmailLog = async (req: Request, res: Response) => {
       organisationName: existing.organisationName,
       senderEmail: existing.from,
       followUpDate: existing.followUpDate || undefined,
+      bannerRegion: bannerAttachment ? resolvedBannerRegion : undefined,
+      includeBanner: Boolean(bannerAttachment),
     });
     const sendRes = await sendEmailWithResend({
       to: existing.to,
@@ -621,6 +650,7 @@ export const retryEmailLog = async (req: Request, res: Response) => {
       text: existing.body,
       html,
       from: existing.from,
+      attachments: bannerAttachment ? [bannerAttachment] : undefined,
     });
     if (sendRes.success) {
       deliveryStatus = "Sent";

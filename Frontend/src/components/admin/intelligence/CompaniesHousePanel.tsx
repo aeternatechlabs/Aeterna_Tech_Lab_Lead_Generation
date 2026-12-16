@@ -529,6 +529,7 @@ export function CompaniesHousePanel() {
                               setComposeTarget({
                                 to: row.contactEmail || undefined,
                                 orgName: row.companyName,
+                                bannerRegion: 'international',
                               })
                             }
                             className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] text-[#181A17] hover:bg-[#E5ECD9]"

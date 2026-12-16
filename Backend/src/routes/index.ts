@@ -14,6 +14,7 @@ import companiesHouseRoutes from "./companiesHouse.routes";
 import samGovRoutes from "./samGov.routes";
 import coloradoSosRoutes from "./coloradoSos.routes";
 import tenderbRoutes from "./tenderb.routes";
+import manualLeadRoutes from "./manualLead.routes";
 
 const router = Router();
 
@@ -26,6 +27,7 @@ router.use("/companies-house", companiesHouseRoutes);
 router.use("/sam-gov", samGovRoutes);
 router.use("/colorado-sos", coloradoSosRoutes);
 router.use("/tenderb", tenderbRoutes);
+router.use("/manual-leads", manualLeadRoutes);
 router.use("/sources", sourcesRoutes);
 router.use("/jobs", jobsRoutes);
 router.use("/suppression", suppressionRoutes);

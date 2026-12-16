@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { BrandMark } from '../../components/ui/BrandMark';
 import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/ToastContext';
+import { apiRequest } from '../../services/apiClient';
 
 export function AdminLoginPage() {
   const { adminUser, login } = useAuth();
@@ -29,6 +30,8 @@ export function AdminLoginPage() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetSent, setResetSent] = useState(false);
+  const [resetSending, setResetSending] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
 
   if (adminUser) {
     return <Navigate to="/admin" replace />;
@@ -52,12 +55,35 @@ export function AdminLoginPage() {
     navigate('/admin');
   };
 
-  const handleForgotSubmit = (e: React.FormEvent) => {
+  const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resetEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail.trim())) {
+    const cleaned = resetEmail.trim().toLowerCase();
+    if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setResetError('Please enter a valid email address.');
       return;
     }
-    setResetSent(true);
+    setResetError(null);
+    setResetSending(true);
+    try {
+      await apiRequest('/api/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email: cleaned }),
+      });
+      setResetSent(true);
+      addToast({
+        title: 'Reset email requested',
+        description: `Check ${cleaned} for your password reset link.`,
+        variant: 'success',
+      });
+    } catch (err) {
+      setResetError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to send password reset email. Please try again.',
+      );
+    } finally {
+      setResetSending(false);
+    }
   };
 
   return (
@@ -141,6 +167,7 @@ export function AdminLoginPage() {
                   onClick={() => {
                     setResetEmail(email);
                     setResetSent(false);
+                    setResetError(null);
                     setForgotOpen(true);
                   }}
                   className="text-xs font-semibold text-[#E8412C] hover:underline"
@@ -192,7 +219,7 @@ export function AdminLoginPage() {
         open={forgotOpen}
         onClose={() => setForgotOpen(false)}
         title="Reset Administrator Password"
-        subtitle="Frontend UI demonstration — requires backend mail service to deliver reset links"
+        subtitle="We will send a one-time recovery link to your registered email via Resend"
         maxWidthClass="max-w-md"
       >
         {resetSent ? (
@@ -200,10 +227,11 @@ export function AdminLoginPage() {
             <div className="rounded-xl bg-[#E5ECD9] border border-[#7E9468] p-4 flex items-start gap-3 text-sm text-[#181A17]">
               <CheckCircle2 className="w-5 h-5 text-[#39462D] shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Password Reset Instructions Queued (Demo)</p>
+                <p className="font-bold">Password Reset Link Sent</p>
                 <p className="text-xs text-[#39462D] mt-1">
-                  In a live deployment, a signed JWT reset link would be sent to{' '}
-                  <span className="font-mono font-semibold">{resetEmail}</span>.
+                  If an active administrator account exists for{' '}
+                  <span className="font-mono font-semibold">{resetEmail}</span>, a reset link
+                  (valid for 15 minutes) has been sent. Please check your inbox and spam folder.
                 </p>
               </div>
             </div>
@@ -217,9 +245,17 @@ export function AdminLoginPage() {
           </div>
         ) : (
           <form onSubmit={handleForgotSubmit} className="space-y-4">
+            {resetError && (
+              <div
+                role="alert"
+                className="rounded-xl bg-[#FDECE9] border border-[#E8412C] p-3 flex items-start gap-2 text-xs text-[#181A17]"
+              >
+                <AlertCircle className="w-4 h-4 text-[#E8412C] shrink-0 mt-0.5" />
+                <span>{resetError}</span>
+              </div>
+            )}
             <p className="text-xs text-[#52584D] leading-relaxed">
-              Enter your registered administrator email address to receive password recovery
-              instructions.
+              Enter your registered administrator email address to receive a password reset link.
             </p>
             <div>
               <label className="block text-xs font-bold text-[#181A17] mb-1.5">
@@ -230,7 +266,7 @@ export function AdminLoginPage() {
                 required
                 value={resetEmail}
                 onChange={(e) => setResetEmail(e.target.value)}
-                placeholder="ananya@aeternatechlabs.com"
+                placeholder="admin@aeternatechlabs.com"
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#FCFBF8] border border-[#D8D2C2] text-[#181A17] focus:outline-none focus:border-[#E8412C]"
               />
             </div>
@@ -244,9 +280,10 @@ export function AdminLoginPage() {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-bold rounded-lg bg-[#E8412C] text-[#F7F5EF] hover:bg-[#C4301D]"
+                disabled={resetSending}
+                className="px-4 py-2 text-xs font-bold rounded-lg bg-[#E8412C] text-[#F7F5EF] hover:bg-[#C4301D] disabled:opacity-60"
               >
-                Send Reset Link
+                {resetSending ? 'Sending...' : 'Send Reset Link'}
               </button>
             </div>
           </form>

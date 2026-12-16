@@ -12,6 +12,7 @@ import { ReachUsPage } from './pages/public/ReachUsPage';
 
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminRegisterPage } from './pages/admin/AdminRegisterPage';
+import { AdminResetPasswordPage } from './pages/admin/AdminResetPasswordPage';
 import { AdminLayout } from './components/admin/AdminLayout';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { OrganisationsPage } from './pages/admin/OrganisationsPage';
@@ -49,6 +50,7 @@ export default function App() {
               {/* Separate Private Admin Auth */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
               <Route path="/admin/register" element={<AdminRegisterPage />} />
+              <Route path="/admin/reset-password" element={<AdminResetPasswordPage />} />
 
               {/* Protected Private Admin Dashboard */}
               <Route path="/admin" element={<AdminLayout />}>

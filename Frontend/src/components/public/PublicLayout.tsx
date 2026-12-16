@@ -165,14 +165,16 @@ export function PublicLayout() {
               </p>
               <div className="flex items-center gap-2.5 pt-1">
                 <a
-                  href="#social-linkedin"
-                  onClick={(e) => e.preventDefault()}
-                  title="LinkedIn (Configurable Placeholder)"
-                  aria-label="LinkedIn placeholder"
+                  href="https://www.linkedin.com/company/aeterna-tech-labs/about/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Visit Aeterna Tech Labs on LinkedIn"
+                  aria-label="Visit Aeterna Tech Labs on LinkedIn"
                   className="w-9 h-9 rounded-lg bg-[#272B24] border border-[#9CAF88]/30 text-[#9CAF88] hover:bg-[#9CAF88] hover:text-[#181A17] flex items-center justify-center transition-colors"
                 >
                   <LinkedinIcon className="w-4 h-4" />
                 </a>
+
                 <a
                   href="https://www.aeternatechlabs.com"
                   target="_blank"

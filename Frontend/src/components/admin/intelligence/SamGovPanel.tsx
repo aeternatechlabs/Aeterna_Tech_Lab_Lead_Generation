@@ -532,6 +532,7 @@ export function SamGovPanel() {
                                 to: row.contactEmail || undefined,
                                 contactName: row.pocName || undefined,
                                 orgName: row.legalBusinessName,
+                                bannerRegion: 'international',
                               })
                             }
                             className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] text-[#181A17] hover:bg-[#E5ECD9]"

@@ -996,6 +996,7 @@ export function KpppPanel() {
                               to: t.contactEmail || undefined,
                               contactName: t.contactPerson || undefined,
                               orgName: t.department || t.title,
+                              bannerRegion: 'india',
                             })
                           }
                           className="p-2 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] text-[#181A17] hover:bg-[#E5ECD9]"

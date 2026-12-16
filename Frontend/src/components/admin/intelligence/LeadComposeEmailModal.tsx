@@ -5,11 +5,43 @@ import { useCrm } from '../../../context/CrmContext';
 import { useToast } from '../../ui/ToastContext';
 import { EMAIL_TEMPLATES } from '../../../data/mockData';
 
+export const DEFAULT_LEAD_EMAIL_BODY = `Hello,
+
+Welcome to Aeterna Tech Labs!
+
+We are a technology and digital solutions company helping businesses grow, innovate, and streamline their operations through modern technology.
+
+Our Services Include:
+• Website & Web Application Development
+• Custom Software Development
+• AI & Machine Learning Solutions
+• Mobile Application Development
+• Digital Marketing & SEO
+• UI/UX Design
+• Cloud Solutions & Automation
+• IT Consulting & Digital Transformation
+
+Our goal is to deliver innovative, reliable, and scalable solutions that help businesses achieve their digital goals.
+
+Let's Connect!
+
+Have a project in mind or looking for a reliable technology partner? We'd love to hear from you.
+
+Reach Us:
+🌐 Website: https://www.aeternatechlabs.com/
+📧 Email: info@aeternatechlabs.com
+📞 Contact: +91 9620177700
+🔗 Reach Us: https://www.aeternatechlabs.com/reach-us
+
+Aeterna Tech Labs
+Innovating Today, Empowering Tomorrow.`;
+
 export interface LeadComposeTarget {
   to?: string;
   contactName?: string;
   orgName: string;
   subject?: string;
+  bannerRegion?: 'auto' | 'india' | 'international';
 }
 
 interface LeadComposeEmailModalProps {
@@ -28,9 +60,10 @@ export function LeadComposeEmailModal({
   const [contactName, setContactName] = useState('');
   const [orgName, setOrgName] = useState('');
   const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
+  const [body, setBody] = useState(DEFAULT_LEAD_EMAIL_BODY);
   const [templateId, setTemplateId] = useState('');
   const [followUpDate, setFollowUpDate] = useState('');
+  const [bannerRegion, setBannerRegion] = useState<'auto' | 'india' | 'international'>('auto');
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
@@ -39,9 +72,10 @@ export function LeadComposeEmailModal({
     setContactName(target.contactName || '');
     setOrgName(target.orgName || '');
     setSubject(target.subject || `Partnership Inquiry — ${target.orgName}`);
-    setBody('');
+    setBody(DEFAULT_LEAD_EMAIL_BODY);
     setTemplateId('');
     setFollowUpDate('');
+    setBannerRegion(target.bannerRegion || 'auto');
   }, [target]);
 
   const applyTemplate = (tplId: string) => {
@@ -73,7 +107,7 @@ export function LeadComposeEmailModal({
 
     setSending(true);
     try {
-      await sendEmail({
+      const result = await sendEmail({
         from: settings.emailSenderAddress,
         to: to.trim(),
         contactName: contactName.trim() || to.trim(),
@@ -81,7 +115,17 @@ export function LeadComposeEmailModal({
         subject: subject.trim(),
         body: body.trim(),
         followUpDate: followUpDate || undefined,
+        includeBanner: true,
+        bannerRegion,
       });
+      if (!result.ok) {
+        addToast({
+          title: 'Failed to send email',
+          description: result.error || 'Please check Resend configuration and try again.',
+          variant: 'error',
+        });
+        return;
+      }
       addToast({
         title: 'Email sent',
         description: `Sent to ${to.trim()} and logged in Emails → Sent.`,
@@ -108,22 +152,40 @@ export function LeadComposeEmailModal({
       maxWidthClass="max-w-xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-xs font-bold text-[#181A17] mb-1">
-            Email Template (Optional)
-          </label>
-          <select
-            value={templateId}
-            onChange={(e) => applyTemplate(e.target.value)}
-            className="w-full px-3 py-2 text-sm rounded-xl bg-[#FCFBF8] border border-[#D8D2C2]"
-          >
-            <option value="">Custom Email (No Template)</option>
-            {EMAIL_TEMPLATES.map((tpl) => (
-              <option key={tpl.id} value={tpl.id}>
-                {tpl.name}
-              </option>
-            ))}
-          </select>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-[#181A17] mb-1">
+              Email Template (Optional)
+            </label>
+            <select
+              value={templateId}
+              onChange={(e) => applyTemplate(e.target.value)}
+              className="w-full px-3 py-2 text-sm rounded-xl bg-[#FCFBF8] border border-[#D8D2C2]"
+            >
+              <option value="">Custom Email (No Template)</option>
+              {EMAIL_TEMPLATES.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#181A17] mb-1">
+              Banner Edition
+            </label>
+            <select
+              value={bannerRegion}
+              onChange={(e) =>
+                setBannerRegion(e.target.value as 'auto' | 'india' | 'international')
+              }
+              className="w-full px-3 py-2 text-sm rounded-xl bg-[#FCFBF8] border border-[#D8D2C2]"
+            >
+              <option value="auto">Auto-detect (by recipient)</option>
+              <option value="india">India Edition Banner</option>
+              <option value="international">International Edition Banner</option>
+            </select>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -199,7 +261,7 @@ export function LeadComposeEmailModal({
             Message *
           </label>
           <textarea
-            rows={5}
+            rows={10}
             required
             value={body}
             onChange={(e) => setBody(e.target.value)}

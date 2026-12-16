@@ -2,11 +2,13 @@ import { Router } from "express";
 
 import {
   changePassword,
+  forgotPassword,
   invite,
   login,
   logout,
   me,
   register,
+  resetPassword,
   updateProfile,
 } from "../controllers/auth.controller";
 
@@ -24,6 +26,10 @@ const router = Router();
 
 // Admin login
 router.post("/login", authRateLimiter, validateLogin, asyncHandler(login));
+
+// Forgot & reset password (public, rate-limited)
+router.post("/forgot-password", authRateLimiter, asyncHandler(forgotPassword));
+router.post("/reset-password", authRateLimiter, asyncHandler(resetPassword));
 
 // Admin logout
 router.post("/logout", logout);
