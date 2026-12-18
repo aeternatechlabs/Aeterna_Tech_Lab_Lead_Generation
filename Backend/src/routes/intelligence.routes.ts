@@ -13,6 +13,8 @@ import {
   getDashboardSummary,
   getLeadDetail,
   getStatesCoverageReport,
+  exportBusinessesReadyContactsCsv,
+  exportCollegesReadyContactsCsv,
   exportCompaniesReadyContactsCsv,
   listBusinesses,
   listColleges,
@@ -42,7 +44,9 @@ router.get("/states-coverage", asyncHandler(getStatesCoverageReport));
 router.get("/companies", asyncHandler(listCompanies));
 router.get("/companies/export-csv", asyncHandler(exportCompaniesReadyContactsCsv));
 router.get("/businesses", asyncHandler(listBusinesses));
+router.get("/businesses/export-csv", asyncHandler(exportBusinessesReadyContactsCsv));
 router.get("/colleges", asyncHandler(listColleges));
+router.get("/colleges/export-csv", asyncHandler(exportCollegesReadyContactsCsv));
 router.get("/leads/:entityType/:id", asyncHandler(getLeadDetail));
 router.patch("/leads/:entityType/:id", asyncHandler(updateLeadCrmState));
 router.post("/leads/:entityType/:id/activities", asyncHandler(addLeadActivity));

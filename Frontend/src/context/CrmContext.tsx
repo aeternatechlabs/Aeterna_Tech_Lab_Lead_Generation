@@ -75,6 +75,8 @@ interface CrmContextValue {
   promoteResearchToOrganisation: (id: string) => void;
 
   toggleTeamCalendarConnection: (memberId: string) => void;
+  addTeamCalendarMember: (name: string, email: string) => void;
+  removeTeamCalendarMember: (memberId: string) => void;
   checkMemberAvailability: (memberName: string, date: string, time: string) => { available: boolean; reason?: string };
   addMeeting: (meeting: Omit<Meeting, 'id'>) => void;
   updateMeeting: (id: string, patch: Partial<Meeting>) => void;
@@ -127,9 +129,35 @@ interface CrmContextValue {
   updateAdminRole: (id: string, role: AdminUser['role']) => void;
   toggleAdminAccess: (id: string, active: boolean) => Promise<boolean>;
   updateSettings: (patch: Partial<IntegrationSettings>) => void;
+  monthlyPipelineChart: Array<{
+    month: string;
+    enquiries: number;
+    opportunities: number;
+  }>;
 }
 
-const CrmContext = createContext<CrmContextValue | undefined>(undefined);
+function buildEmptyMonthlyChart(): Array<{
+  month: string;
+  enquiries: number;
+  opportunities: number;
+}> {
+  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const now = new Date();
+  const list: Array<{ month: string; enquiries: number; opportunities: number }> = [];
+  for (let offset = 5; offset >= 0; offset -= 1) {
+    const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    list.push({ month: names[d.getMonth()], enquiries: 0, opportunities: 0 });
+  }
+  return list;
+}
+
+const globalForCrm = globalThis as typeof globalThis & {
+  __AETERNA_CRM_CONTEXT__?: React.Context<CrmContextValue | undefined>;
+};
+
+const CrmContext =
+  globalForCrm.__AETERNA_CRM_CONTEXT__ ??
+  (globalForCrm.__AETERNA_CRM_CONTEXT__ = createContext<CrmContextValue | undefined>(undefined));
 
 export function CrmProvider({ children }: { children: React.ReactNode }) {
   const { adminUser } = useAuth();
@@ -149,6 +177,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [settings, setSettings] = useState<IntegrationSettings>(DEFAULT_SETTINGS);
   const [calcomConnected, setCalcomConnected] = useState(false);
+  const [monthlyPipelineChart, setMonthlyPipelineChart] = useState(buildEmptyMonthlyChart);
 
   useEffect(() => {
     if (!adminUser) return;
@@ -161,6 +190,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
         meetings?: Array<Meeting & { _id?: string }>;
         calls: Array<CallLog & { _id?: string }>;
         emails: Array<EmailMessage & { _id?: string }>;
+        monthlyPipelineChart?: Array<{ month: string; enquiries: number; opportunities: number }>;
         workspaceSettings?: {
           integrationSettings?: Partial<IntegrationSettings>;
           teamCalendars?: TeamCalendarMember[];
@@ -256,6 +286,9 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
           }
           if (Array.isArray(snap.workspaceSettings?.teamCalendars)) {
             setTeamCalendars(snap.workspaceSettings.teamCalendars);
+          }
+          if (Array.isArray(snap.monthlyPipelineChart) && snap.monthlyPipelineChart.length > 0) {
+            setMonthlyPipelineChart(snap.monthlyPipelineChart);
           }
         })
         .catch(() => {
@@ -472,6 +505,43 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
             }
           : m
       );
+      void apiRequest('/api/crm/settings', {
+        method: 'PATCH',
+        body: JSON.stringify({ teamCalendars: next }),
+      }).catch(() => undefined);
+      return next;
+    });
+  };
+
+  const addTeamCalendarMember = (name: string, email: string) => {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanName || !cleanEmail) return;
+    setTeamCalendars((prev) => {
+      if (prev.some((m) => m.email.toLowerCase() === cleanEmail)) return prev;
+      const next: TeamCalendarMember[] = [
+        ...prev,
+        {
+          id: `cal_${Date.now()}`,
+          name: cleanName,
+          email: cleanEmail,
+          role: 'Team Member',
+          connected: true,
+          lastSync: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          busySlotsByDate: {},
+        },
+      ];
+      void apiRequest('/api/crm/settings', {
+        method: 'PATCH',
+        body: JSON.stringify({ teamCalendars: next }),
+      }).catch(() => undefined);
+      return next;
+    });
+  };
+
+  const removeTeamCalendarMember = (memberId: string) => {
+    setTeamCalendars((prev) => {
+      const next = prev.filter((m) => m.id !== memberId);
       void apiRequest('/api/crm/settings', {
         method: 'PATCH',
         body: JSON.stringify({ teamCalendars: next }),
@@ -1070,7 +1140,11 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
       const snap = await apiRequest<{
         meetings?: Array<Meeting & { _id?: string }>;
         meetingRequests?: Array<MeetingRequest & { _id?: string; requestCode?: string; createdAt?: string }>;
+        workspaceSettings?: { teamCalendars?: TeamCalendarMember[] };
       }>('/api/crm/snapshot');
+      if (Array.isArray(snap.workspaceSettings?.teamCalendars)) {
+        setTeamCalendars(snap.workspaceSettings.teamCalendars);
+      }
       if (snap.meetings?.length) {
         setMeetings(snap.meetings.map((m) => ({ ...m, id: m._id || m.id })));
       }
@@ -1121,6 +1195,8 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
         verifyResearchResult,
         promoteResearchToOrganisation,
         toggleTeamCalendarConnection,
+        addTeamCalendarMember,
+        removeTeamCalendarMember,
         checkMemberAvailability,
         addMeeting,
         updateMeeting,
@@ -1148,6 +1224,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
         updateAdminRole,
         toggleAdminAccess,
         updateSettings,
+        monthlyPipelineChart,
       }}
     >
       {children}

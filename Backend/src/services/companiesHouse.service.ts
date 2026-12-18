@@ -378,13 +378,13 @@ export async function exportCompaniesHouseReadyCsv(params: {
   }
 
   const rows = await CompaniesHouseCompany.find(filter)
-    .select("companyName contactEmail contactPhone")
+    .select("companyName contactEmail contactPhone website")
     .sort({ createdAt: -1, leadScore: -1 })
     .lean();
 
   const lines: string[] = ["Name,Contact"];
   for (const row of rows) {
-    const contact = [row.contactEmail, row.contactPhone]
+    const contact = [row.contactEmail, row.contactPhone, row.website]
       .filter((v): v is string => Boolean(v && v.trim()))
       .join(" | ");
     if (!contact) continue;

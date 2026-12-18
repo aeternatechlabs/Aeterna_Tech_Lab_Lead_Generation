@@ -388,13 +388,13 @@ export async function exportSamGovReadyCsv(params: {
   }
 
   const rows = await SamGovEntity.find(filter)
-    .select("legalBusinessName contactEmail contactPhone")
+    .select("legalBusinessName contactEmail contactPhone website")
     .sort({ createdAt: -1, leadScore: -1 })
     .lean();
 
   const lines: string[] = ["Name,Contact"];
   for (const row of rows) {
-    const contact = [row.contactEmail, row.contactPhone]
+    const contact = [row.contactEmail, row.contactPhone, row.website]
       .filter((v): v is string => Boolean(v && v.trim()))
       .join(" | ");
     if (!contact) continue;

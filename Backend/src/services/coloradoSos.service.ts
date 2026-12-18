@@ -376,13 +376,13 @@ export async function exportColoradoSosReadyCsv(params: {
   }
 
   const rows = await ColoradoSosEntity.find(filter)
-    .select("entityName contactEmail contactPhone")
+    .select("entityName contactEmail contactPhone website")
     .sort({ createdAt: -1, leadScore: -1 })
     .lean();
 
   const lines: string[] = ["Name,Contact"];
   for (const row of rows) {
-    const contact = [row.contactEmail, row.contactPhone]
+    const contact = [row.contactEmail, row.contactPhone, row.website]
       .filter((v): v is string => Boolean(v && v.trim()))
       .join(" | ");
     if (!contact) continue;

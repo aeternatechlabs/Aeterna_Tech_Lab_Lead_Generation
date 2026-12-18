@@ -431,37 +431,37 @@ function escapeCsvCell(value: unknown): string {
   return safe;
 }
 
-export const exportCompaniesReadyContactsCsv = async (
+async function exportReadyContactsCsvForEntity(
   req: Request,
   res: Response,
-) => {
+  config: {
+    entityType: "company" | "business" | "college";
+    model: {
+      find: (filter: Record<string, unknown>) => {
+        select: (fields: string) => {
+          sort: (sort: Record<string, 1 | -1>) => {
+            lean: () => Promise<Array<Record<string, unknown>>>;
+          };
+        };
+      };
+    };
+    nameField: "legalName" | "businessName" | "institutionName";
+    searchFields: string[];
+    filenamePrefix: string;
+  },
+) {
   const filter: Record<string, unknown> = {};
 
   if (typeof req.query.q === "string" && req.query.q.trim()) {
     const rx = new RegExp(escapeRegex(req.query.q.trim()), "i");
-    filter.$or = [{ legalName: rx }, { cin: rx }, { llpin: rx }];
-  }
-  if (typeof req.query.cin === "string" && req.query.cin.trim()) {
-    filter.cin = req.query.cin.trim().toUpperCase();
+    filter.$or = config.searchFields.map((field) => ({ [field]: rx }));
   }
   if (typeof req.query.state === "string" && req.query.state.trim()) {
     filter.state = new RegExp(`^${escapeRegex(req.query.state.trim())}$`, "i");
   }
-  if (typeof req.query.industry === "string" && req.query.industry.trim()) {
-    filter.industrialClassification = new RegExp(
-      escapeRegex(req.query.industry.trim()),
-      "i",
-    );
-  }
-  if (typeof req.query.status === "string" && req.query.status.trim()) {
-    filter.companyStatus = new RegExp(
-      escapeRegex(req.query.status.trim()),
-      "i",
-    );
-  }
 
   const contacts = await Contact.find({
-    entityType: "company",
+    entityType: config.entityType,
     enrichmentStatus: { $ne: "suppressed" },
     $or: [
       { email: { $nin: [null, ""] } },
@@ -471,17 +471,17 @@ export const exportCompaniesReadyContactsCsv = async (
     .select("entityId email phone")
     .lean();
 
-  const contactsByCompany = new Map<
+  const contactsByEntity = new Map<
     string,
     { emails: Set<string>; phones: Set<string> }
   >();
 
   for (const c of contacts) {
     const key = String(c.entityId);
-    let bucket = contactsByCompany.get(key);
+    let bucket = contactsByEntity.get(key);
     if (!bucket) {
       bucket = { emails: new Set<string>(), phones: new Set<string>() };
-      contactsByCompany.set(key, bucket);
+      contactsByEntity.set(key, bucket);
     }
     const email = typeof c.email === "string" ? c.email.trim() : "";
     const phone = typeof c.phone === "string" ? c.phone.trim() : "";
@@ -489,36 +489,76 @@ export const exportCompaniesReadyContactsCsv = async (
     if (phone) bucket.phones.add(phone);
   }
 
-  const companyIds = Array.from(contactsByCompany.keys());
-  const companies =
-    companyIds.length > 0
-      ? await Company.find({ ...filter, _id: { $in: companyIds } })
-          .select("legalName")
+  const entityIds = Array.from(contactsByEntity.keys());
+  const entities =
+    entityIds.length > 0
+      ? await config.model
+          .find({ ...filter, _id: { $in: entityIds } })
+          .select(`${config.nameField} website`)
           .sort({ createdAt: -1, leadScore: -1 })
           .lean()
       : [];
 
   const lines: string[] = ["Name,Contact"];
-  for (const company of companies) {
-    const bucket = contactsByCompany.get(String(company._id));
+  for (const entity of entities) {
+    const bucket = contactsByEntity.get(String(entity._id));
     if (!bucket) continue;
+    const website =
+      typeof entity.website === "string" ? entity.website.trim() : "";
     const contactParts = [
       ...Array.from(bucket.emails),
       ...Array.from(bucket.phones),
+      ...(website ? [website] : []),
     ];
     if (contactParts.length === 0) continue;
     lines.push(
-      `${escapeCsvCell(company.legalName)},${escapeCsvCell(contactParts.join(" | "))}`,
+      `${escapeCsvCell(entity[config.nameField])},${escapeCsvCell(contactParts.join(" | "))}`,
     );
   }
 
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="companies-ready-to-contact-${new Date().toISOString().slice(0, 10)}.csv"`,
+    `attachment; filename="${config.filenamePrefix}-ready-to-contact-${new Date().toISOString().slice(0, 10)}.csv"`,
   );
   res.status(200).send(lines.join("\n"));
-};
+}
+
+export const exportCompaniesReadyContactsCsv = async (
+  req: Request,
+  res: Response,
+) =>
+  exportReadyContactsCsvForEntity(req, res, {
+    entityType: "company",
+    model: Company as any,
+    nameField: "legalName",
+    searchFields: ["legalName", "cin", "llpin"],
+    filenamePrefix: "companies",
+  });
+
+export const exportBusinessesReadyContactsCsv = async (
+  req: Request,
+  res: Response,
+) =>
+  exportReadyContactsCsvForEntity(req, res, {
+    entityType: "business",
+    model: Business as any,
+    nameField: "businessName",
+    searchFields: ["businessName", "gstin", "udyamNumber"],
+    filenamePrefix: "businesses",
+  });
+
+export const exportCollegesReadyContactsCsv = async (
+  req: Request,
+  res: Response,
+) =>
+  exportReadyContactsCsvForEntity(req, res, {
+    entityType: "college",
+    model: College as any,
+    nameField: "institutionName",
+    searchFields: ["institutionName", "aisheCode", "affiliatedUniversity"],
+    filenamePrefix: "colleges",
+  });
 
 export const listBusinesses = async (req: Request, res: Response) => {
   const { page, pageSize } = parsePagination(req);

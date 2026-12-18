@@ -370,13 +370,13 @@ export async function exportTenderbReadyCsv(params: {
   }
 
   const rows = await TenderbTender.find(filter)
-    .select("title buyer contactEmail contactPhone")
+    .select("title buyer contactEmail contactPhone website")
     .sort({ createdAt: -1, leadScore: -1 })
     .lean();
 
   const lines: string[] = ["Name,Contact"];
   for (const row of rows) {
-    const contact = [row.contactEmail, row.contactPhone]
+    const contact = [row.contactEmail, row.contactPhone, row.website]
       .filter((v): v is string => Boolean(v && v.trim()))
       .join(" | ");
     if (!contact) continue;

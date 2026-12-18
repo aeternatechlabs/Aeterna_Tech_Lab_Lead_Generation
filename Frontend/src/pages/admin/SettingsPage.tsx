@@ -9,7 +9,11 @@ import {
   Link2,
   Mail,
   Phone,
+  Plus,
+  RefreshCw,
+  Send,
   ShieldCheck,
+  Trash2,
   User,
   UserPlus,
   Users,
@@ -39,6 +43,11 @@ export function SettingsPage() {
     updateAdminRole,
     toggleAdminAccess,
     toggleTeamCalendarConnection,
+    addTeamCalendarMember,
+    removeTeamCalendarMember,
+    calcomConnected,
+    syncCalcomNow,
+    sendEmail,
     updateSettings,
   } = useCrm();
   const { addToast } = useToast();
@@ -58,6 +67,13 @@ export function SettingsPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<AdminUser['role']>('Research Lead');
   const [revokeTargetId, setRevokeTargetId] = useState<string | null>(null);
+
+  // Integrations actions
+  const [newCalName, setNewCalName] = useState('');
+  const [newCalEmail, setNewCalEmail] = useState('');
+  const [syncingCal, setSyncingCal] = useState(false);
+  const [sendingTestMail, setSendingTestMail] = useState(false);
+  const [testingCrm, setTestingCrm] = useState(false);
 
   const navItems: Array<{ key: SettingsSection; label: string; icon: typeof User }> = [
     { key: 'profile', label: 'Profile', icon: User },
@@ -340,33 +356,117 @@ export function SettingsPage() {
                     </h3>
                   </div>
                   <StatusIndicator
-                    status={settings.googleCalendarConnected ? 'Connected' : 'Not Connected'}
+                    status={calcomConnected ? 'Connected' : 'Not Connected'}
                   />
                 </div>
-                <div className="space-y-2">
-                  {teamCalendars.map((m) => (
-                    <div
-                      key={m.id}
-                      className="p-3 rounded-lg bg-[#F7F5EF] border border-[#D8D2C2] flex items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-semibold text-[#181A17] truncate">{m.name}</p>
-                        <p className="text-[#52584D] truncate">{m.email}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => toggleTeamCalendarConnection(m.id)}
-                        className={`min-h-[36px] px-3 py-1 rounded-lg font-semibold ${
-                          m.connected
-                            ? 'bg-[#E5ECD9] text-[#39462D]'
-                            : 'border border-[#D8D2C2] bg-[#FCFBF8] text-[#181A17]'
-                        }`}
-                      >
-                        {m.connected ? 'Connected' : 'Connect'}
-                      </button>
-                    </div>
-                  ))}
+
+                <div className="flex items-center justify-between gap-2 text-xs text-[#52584D]">
+                  <span>
+                    {calcomConnected
+                      ? 'Cal.com scheduling API is active'
+                      : 'Cal.com API key not configured'}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={syncingCal}
+                    onClick={async () => {
+                      setSyncingCal(true);
+                      try {
+                        const res = await syncCalcomNow();
+                        addToast({
+                          title: res ? 'Cal.com synced' : 'Sync finished',
+                          description: res
+                            ? `Imported ${res.imported}, updated ${res.updated}, pushed ${res.pushed} meetings.`
+                            : 'Check Cal.com configuration.',
+                          variant: res ? 'success' : 'info',
+                        });
+                      } finally {
+                        setSyncingCal(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] font-semibold text-[#181A17] hover:bg-[#EBE6D8] disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${syncingCal ? 'animate-spin' : ''}`} />
+                    <span>{syncingCal ? 'Syncing...' : 'Sync Cal.com'}</span>
+                  </button>
                 </div>
+
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {teamCalendars.length === 0 ? (
+                    <p className="text-xs text-[#52584D] py-2">
+                      No team calendar members added yet. Add one below.
+                    </p>
+                  ) : (
+                    teamCalendars.map((m) => (
+                      <div
+                        key={m.id}
+                        className="p-3 rounded-lg bg-[#F7F5EF] border border-[#D8D2C2] flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-semibold text-[#181A17] truncate">{m.name}</p>
+                          <p className="text-[#52584D] truncate">{m.email}</p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => toggleTeamCalendarConnection(m.id)}
+                            className={`min-h-[32px] px-2.5 py-1 rounded-lg font-semibold ${
+                              m.connected
+                                ? 'bg-[#E5ECD9] text-[#39462D]'
+                                : 'border border-[#D8D2C2] bg-[#FCFBF8] text-[#181A17]'
+                            }`}
+                          >
+                            {m.connected ? 'Connected' : 'Connect'}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${m.name}`}
+                            onClick={() => removeTeamCalendarMember(m.id)}
+                            className="p-1.5 rounded-lg border border-[#D8D2C2] bg-[#FCFBF8] text-[#52584D] hover:text-[#C4301D]"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!newCalName.trim() || !newCalEmail.trim()) return;
+                    addTeamCalendarMember(newCalName, newCalEmail);
+                    setNewCalName('');
+                    setNewCalEmail('');
+                    addToast({ title: 'Calendar member added', variant: 'success' });
+                  }}
+                  className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#D8D2C2]"
+                >
+                  <input
+                    type="text"
+                    required
+                    value={newCalName}
+                    onChange={(e) => setNewCalName(e.target.value)}
+                    placeholder="Member name"
+                    className="flex-1 min-w-[110px] px-2.5 py-1.5 text-xs rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={newCalEmail}
+                    onChange={(e) => setNewCalEmail(e.target.value)}
+                    placeholder="Email"
+                    className="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#39462D] text-[#F7F5EF] text-xs font-semibold hover:bg-[#2c3723]"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add</span>
+                  </button>
+                </form>
               </section>
 
               {/* Email */}
@@ -394,9 +494,9 @@ export function SettingsPage() {
                       }
                       className="w-full min-h-[40px] px-3 py-2 text-sm rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
                     >
-                      <option value="Resend">Resend</option>
-                      <option value="Postmark">Postmark</option>
-                      <option value="Amazon SES">Amazon SES</option>
+                      <option value="Resend">Resend (Active)</option>
+                      <option value="Postmark" disabled>Postmark (Not configured)</option>
+                      <option value="Amazon SES" disabled>Amazon SES (Not configured)</option>
                     </select>
                   </div>
                   <div>
@@ -410,13 +510,47 @@ export function SettingsPage() {
                       className="w-full min-h-[40px] px-3 py-2 text-sm rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => updateSettings({ emailConnected: !settings.emailConnected })}
-                    className="min-h-[40px] px-4 py-2 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] text-xs font-semibold text-[#181A17]"
-                  >
-                    {settings.emailConnected ? 'Disconnect email' : 'Enable email'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateSettings({ emailConnected: !settings.emailConnected })}
+                      className="min-h-[40px] px-4 py-2 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] text-xs font-semibold text-[#181A17]"
+                    >
+                      {settings.emailConnected ? 'Disconnect email' : 'Enable email'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sendingTestMail || !settings.emailConnected}
+                      onClick={async () => {
+                        const targetEmail = adminUser?.email;
+                        if (!targetEmail) return;
+                        setSendingTestMail(true);
+                        try {
+                          const res = await sendEmail({
+                            from: settings.emailSenderAddress,
+                            to: targetEmail,
+                            contactName: adminUser?.name || 'Admin',
+                            organisationName: 'Aeterna Settings Test',
+                            subject: 'Aeterna CRM — Resend Test Email',
+                            body: 'This is a test email from Settings → Integrations confirming Resend delivery is working.',
+                          });
+                          addToast({
+                            title: res.ok ? 'Test email sent' : 'Test email failed',
+                            description: res.ok
+                              ? `Sent to ${targetEmail} via Resend.`
+                              : res.error || 'Check RESEND_API_KEY.',
+                            variant: res.ok ? 'success' : 'error',
+                          });
+                        } finally {
+                          setSendingTestMail(false);
+                        }
+                      }}
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#39462D] text-[#F7F5EF] text-xs font-semibold hover:bg-[#2c3723] disabled:opacity-60"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{sendingTestMail ? 'Sending...' : 'Send Test Email'}</span>
+                    </button>
+                  </div>
                 </div>
               </section>
 
@@ -498,13 +632,44 @@ export function SettingsPage() {
                       className="w-full min-h-[40px] px-3 py-2 text-xs font-mono rounded-lg bg-[#F7F5EF] border border-[#D8D2C2]"
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => updateSettings({ crmApiConnected: !settings.crmApiConnected })}
-                    className="min-h-[40px] px-4 py-2 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] text-xs font-semibold text-[#181A17]"
-                  >
-                    {settings.crmApiConnected ? 'Disconnect CRM' : 'Connect CRM'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateSettings({ crmApiConnected: !settings.crmApiConnected })}
+                      className="min-h-[40px] px-4 py-2 rounded-lg border border-[#D8D2C2] bg-[#F7F5EF] text-xs font-semibold text-[#181A17]"
+                    >
+                      {settings.crmApiConnected ? 'Disconnect CRM' : 'Connect CRM'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={testingCrm}
+                      onClick={async () => {
+                        setTestingCrm(true);
+                        try {
+                          const endpoint = settings.crmApiEndpoint.replace(/\/$/, '') || '/api/crm';
+                          await apiRequest(`${endpoint}/settings`);
+                          updateSettings({ crmApiConnected: true });
+                          addToast({
+                            title: 'CRM API verified',
+                            description: `${endpoint}/settings responded 200 OK.`,
+                            variant: 'success',
+                          });
+                        } catch (err) {
+                          addToast({
+                            title: 'CRM API check failed',
+                            description: err instanceof Error ? err.message : 'Unable to reach CRM endpoint.',
+                            variant: 'error',
+                          });
+                        } finally {
+                          setTestingCrm(false);
+                        }
+                      }}
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#39462D] text-[#F7F5EF] text-xs font-semibold hover:bg-[#2c3723] disabled:opacity-60"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{testingCrm ? 'Testing...' : 'Test Connection'}</span>
+                    </button>
+                  </div>
                 </div>
               </section>
             </div>

@@ -538,18 +538,26 @@ export function MeetingsPage() {
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="inline-flex items-center justify-end gap-1.5">
-                          {getJoinUrl(req) && (
-                            <a
-                              href={getJoinUrl(req)!}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E8412C] text-[#F7F5EF] hover:bg-[#C4301D] font-semibold transition-colors whitespace-nowrap"
-                            >
-                              <Video className="w-3.5 h-3.5" />
-                              <span>Join</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          )}
+                          {(() => {
+                            const joinUrl = getJoinUrl(req);
+                            return (
+                              <a
+                                href={joinUrl || 'https://meet.google.com/new'}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={
+                                  joinUrl
+                                    ? 'Join scheduled meeting'
+                                    : 'Start Google Meet (no Cal.com link attached yet)'
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E8412C] text-[#F7F5EF] hover:bg-[#C4301D] font-semibold transition-colors whitespace-nowrap"
+                              >
+                                <Video className="w-3.5 h-3.5" />
+                                <span>Join</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            );
+                          })()}
                           <button
                             type="button"
                             onClick={() => setDetailTarget(req)}

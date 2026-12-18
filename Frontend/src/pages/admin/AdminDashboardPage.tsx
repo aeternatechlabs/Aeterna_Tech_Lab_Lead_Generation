@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Inbox } from 'lucide-react';
 import { useCrm } from '../../context/CrmContext';
-import { MONTHLY_PIPELINE_CHART } from '../../data/mockData';
 import { StatusIndicator } from '../../components/ui/StatusIndicator';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { PublicEnquiry } from '../../types/crm';
@@ -15,6 +14,7 @@ export function AdminDashboardPage() {
     emails,
     activity,
     updateEnquiryStatus,
+    monthlyPipelineChart,
   } = useCrm();
 
   const [showAllEnquiries, setShowAllEnquiries] = useState(false);
@@ -58,18 +58,32 @@ export function AdminDashboardPage() {
 
   const maxChartVal = Math.max(
     1,
-    ...MONTHLY_PIPELINE_CHART.map((m) => Math.max(m.organisations, m.enquiries, m.opportunities))
+    ...monthlyPipelineChart.map((m) => Math.max(m.enquiries, m.opportunities))
   );
-  const latestMonth = MONTHLY_PIPELINE_CHART[MONTHLY_PIPELINE_CHART.length - 1];
-  const prevMonth = MONTHLY_PIPELINE_CHART[MONTHLY_PIPELINE_CHART.length - 2];
-  const enqDelta =
-    latestMonth && prevMonth && prevMonth.enquiries > 0
-      ? Math.round(((latestMonth.enquiries - prevMonth.enquiries) / prevMonth.enquiries) * 100)
-      : 0;
-  const chartHeadline =
-    enqDelta >= 0
-      ? `Enquiries are up ${enqDelta}% vs last month`
-      : `Enquiries are down ${Math.abs(enqDelta)}% vs last month`;
+  const latestMonth = monthlyPipelineChart[monthlyPipelineChart.length - 1];
+  const prevMonth = monthlyPipelineChart[monthlyPipelineChart.length - 2];
+
+  let chartHeadline = 'Monthly enquiries overview';
+  if (latestMonth && prevMonth) {
+    if (prevMonth.enquiries > 0) {
+      const enqDelta = Math.round(
+        ((latestMonth.enquiries - prevMonth.enquiries) / prevMonth.enquiries) * 100
+      );
+      if (enqDelta > 0) {
+        chartHeadline = `Enquiries are up ${enqDelta}% vs last month`;
+      } else if (enqDelta < 0) {
+        chartHeadline = `Enquiries are down ${Math.abs(enqDelta)}% vs last month`;
+      } else {
+        chartHeadline = `Enquiries are steady (${latestMonth.enquiries} this month)`;
+      }
+    } else if (latestMonth.enquiries > 0) {
+      chartHeadline = `${latestMonth.enquiries} new ${
+        latestMonth.enquiries === 1 ? 'enquiry' : 'enquiries'
+      } this month`;
+    } else {
+      chartHeadline = 'No enquiries recorded this month';
+    }
+  }
 
   const visibleEnquiries = showAllEnquiries ? enquiries : enquiries.slice(0, 5);
   const visibleActivity = activity.slice(0, 5);
@@ -236,7 +250,7 @@ export function AdminDashboardPage() {
                   );
                 })}
 
-                {MONTHLY_PIPELINE_CHART.map((row, idx) => {
+                {monthlyPipelineChart.map((row, idx) => {
                   const groupX = 48 + idx * 60;
                   const hEnq = (row.enquiries / maxChartVal) * 120;
                   const hOpp = (row.opportunities / maxChartVal) * 120;
@@ -246,18 +260,22 @@ export function AdminDashboardPage() {
                         x={groupX}
                         y={148 - hEnq}
                         width="16"
-                        height={hEnq}
+                        height={Math.max(0, hEnq)}
                         rx="4"
                         fill="#E8412C"
-                      />
+                      >
+                        <title>{`${row.month}: ${row.enquiries} enquiries`}</title>
+                      </rect>
                       <rect
                         x={groupX + 20}
                         y={148 - hOpp}
                         width="16"
-                        height={hOpp}
+                        height={Math.max(0, hOpp)}
                         rx="4"
                         fill="#9CAF88"
-                      />
+                      >
+                        <title>{`${row.month}: ${row.opportunities} opportunities`}</title>
+                      </rect>
                       <text
                         x={groupX + 18}
                         y="168"

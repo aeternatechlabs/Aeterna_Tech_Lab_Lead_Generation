@@ -8,6 +8,7 @@ import { WorkspaceSettings } from "../models/WorkspaceSettings";
 import { Admin } from "../models/Admin";
 import { AdminInvitation } from "../models/AdminInvitation";
 import { AuditLog } from "../models/AuditLog";
+import { ProjectOpportunity } from "../models/ProjectOpportunity";
 import { ApiError } from "../utils/ApiError";
 import {
   cancelCalcomBooking,
@@ -185,6 +186,11 @@ export const createPublicMeetingRequest = async (
 };
 
 export const getCrmSnapshot = async (_req: Request, res: Response) => {
+  const now = new Date();
+  const sixMonthsStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1, 0, 0, 0, 0),
+  );
+
   const [
     enquiries,
     meetingRequests,
@@ -194,6 +200,8 @@ export const getCrmSnapshot = async (_req: Request, res: Response) => {
     workspaceSettings,
     admins,
     invitations,
+    enquiryBuckets,
+    opportunityBuckets,
   ] = await Promise.all([
     PublicEnquiry.find().sort({ createdAt: -1 }).limit(100).lean(),
     MeetingRequest.find().sort({ createdAt: -1 }).limit(100).lean(),
@@ -203,7 +211,82 @@ export const getCrmSnapshot = async (_req: Request, res: Response) => {
     ensureWorkspaceSettings(),
     Admin.find().select("-passwordHash").sort({ createdAt: 1 }).lean(),
     AdminInvitation.find().sort({ createdAt: -1 }).limit(50).lean(),
+    PublicEnquiry.aggregate<{ _id: string; count: number }>([
+      { $match: { createdAt: { $gte: sixMonthsStart } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+          count: { $sum: 1 },
+        },
+      },
+    ]),
+    ProjectOpportunity.aggregate<{ _id: string; count: number }>([
+      {
+        $match: {
+          isTestData: { $ne: true },
+          createdAt: { $gte: sixMonthsStart },
+        },
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+          count: { $sum: 1 },
+        },
+      },
+    ]),
   ]);
+
+  const enquiryMap = new Map(enquiryBuckets.map((b) => [b._id, b.count]));
+  const oppMap = new Map(opportunityBuckets.map((b) => [b._id, b.count]));
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const monthlyPipelineChart: Array<{
+    month: string;
+    enquiries: number;
+    opportunities: number;
+  }> = [];
+
+  for (let offset = 5; offset >= 0; offset -= 1) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    monthlyPipelineChart.push({
+      month: monthNames[d.getUTCMonth()],
+      enquiries: enquiryMap.get(key) || 0,
+      opportunities: oppMap.get(key) || 0,
+    });
+  }
+
+  // Auto-seed teamCalendars from active admins if empty so Team Calendars is never blank
+  if (
+    Array.isArray(workspaceSettings.teamCalendars) &&
+    workspaceSettings.teamCalendars.length === 0 &&
+    admins.length > 0
+  ) {
+    const seeded = admins
+      .filter((a) => a.isActive !== false)
+      .map((a) => ({
+        id: String(a._id),
+        name: a.name,
+        email: a.email,
+        connected: isCalcomConfigured(),
+      }));
+    if (seeded.length > 0) {
+      workspaceSettings.set("teamCalendars", seeded);
+      await workspaceSettings.save();
+    }
+  }
 
   res.status(200).json({
     success: true,
@@ -216,6 +299,7 @@ export const getCrmSnapshot = async (_req: Request, res: Response) => {
       workspaceSettings,
       admins,
       invitations,
+      monthlyPipelineChart,
       calcomConnected: isCalcomConfigured(),
       resendConnected: isResendConfigured(),
     },
@@ -366,6 +450,111 @@ export const reviewMeetingRequest = async (req: Request, res: Response) => {
     );
   }
 
+  let emailSent = false;
+  let emailError: string | undefined;
+
+  if (
+    doc.visitorEmail &&
+    (action === "approve" || action === "reject" || action === "suggest")
+  ) {
+    const ws = await ensureWorkspaceSettings();
+    const emailEnabled =
+      (ws.integrationSettings as { emailConnected?: boolean } | undefined)
+        ?.emailConnected !== false;
+
+    if (!emailEnabled) {
+      emailError = "Email delivery is paused in Settings → Integrations.";
+    } else if (!isResendConfigured()) {
+      emailError = "RESEND_API_KEY is not configured.";
+    } else {
+      const confirmedDateText = doc.confirmedDate || doc.preferredDate;
+      const confirmedTimeText = doc.confirmedTime || doc.preferredTime;
+      const specialist = doc.assignedSpecialist || "Aeterna Team";
+
+      let subject = `Meeting Update (${doc.requestCode})`;
+      let textBody = "";
+
+      if (action === "approve") {
+        subject = `Meeting Confirmed: ${doc.purpose} (${confirmedDateText} at ${confirmedTimeText})`;
+        textBody = [
+          `Hello ${doc.visitorName},`,
+          "",
+          `Your meeting request (${doc.requestCode}) with Aeterna Tech Labs has been approved and confirmed.`,
+          "",
+          `Topic: ${doc.purpose}`,
+          `Date: ${confirmedDateText}`,
+          `Time: ${confirmedTimeText} (${doc.timezone || "IST"})`,
+          `Duration: ${doc.durationMinutes || 30} minutes`,
+          `Specialist: ${specialist}`,
+          ...(doc.calcomMeetingUrl ? [`Meeting Link: ${doc.calcomMeetingUrl}`] : []),
+          "",
+          "If you need to reschedule, simply reply to this email.",
+        ].join("\n");
+      } else if (action === "suggest") {
+        subject = `Suggested New Time for Your Meeting (${doc.requestCode})`;
+        textBody = [
+          `Hello ${doc.visitorName},`,
+          "",
+          `We reviewed your meeting request (${doc.requestCode}) for "${doc.purpose}" and would like to propose an alternate time:`,
+          "",
+          `Suggested Date: ${doc.suggestedDate || doc.preferredDate}`,
+          `Suggested Time: ${doc.suggestedTime || doc.preferredTime} (${doc.timezone || "IST"})`,
+          ...(doc.suggestedMessage ? ["", doc.suggestedMessage] : []),
+          "",
+          "Please reply to this email to confirm if this new slot works for you.",
+        ].join("\n");
+      } else {
+        subject = `Update on Your Meeting Request (${doc.requestCode})`;
+        textBody = [
+          `Hello ${doc.visitorName},`,
+          "",
+          `Thank you for reaching out regarding "${doc.purpose}". Unfortunately, we are unable to confirm this slot at the moment.`,
+          ...(doc.rejectionReason ? ["", `Note: ${doc.rejectionReason}`] : []),
+          "",
+          "Please reply to this email or submit another time on our website and we will be happy to assist.",
+        ].join("\n");
+      }
+
+      const html = buildProfessionalEmailHtml({
+        subject,
+        body: textBody,
+        contactName: doc.visitorName,
+        organisationName: doc.companyName || "Meeting Confirmation",
+        includeBanner: false,
+      });
+
+      const sendRes = await sendEmailWithResend({
+        to: doc.visitorEmail,
+        subject,
+        text: textBody,
+        html,
+      });
+
+      emailSent = sendRes.success;
+      if (!sendRes.success) {
+        emailError = sendRes.error || "Resend delivery failed.";
+        console.error("[reviewMeetingRequest] Resend delivery failed:", emailError);
+      }
+
+      await EmailMessage.create({
+        folder: sendRes.success ? "sent" : "failed",
+        from:
+          (ws.integrationSettings as { emailSenderAddress?: string } | undefined)
+            ?.emailSenderAddress || "contact@notifications.aeternatechlabs.com",
+        to: doc.visitorEmail,
+        contactName: doc.visitorName,
+        organisationName: doc.companyName || "Meeting Request",
+        subject,
+        body: textBody,
+        dateTime: new Date().toISOString().slice(0, 16).replace("T", " "),
+        deliveryStatus: sendRes.success ? "Sent" : "Failed",
+        providerMessageId: sendRes.id,
+        deliveryError: emailError,
+        source: "public_meeting",
+      }).catch(() => undefined);
+    }
+  }
+
   await AuditLog.create({
     actorId: req.admin?.id,
     action: `MEETING_REQUEST_${action.toUpperCase()}`,
@@ -374,7 +563,10 @@ export const reviewMeetingRequest = async (req: Request, res: Response) => {
     ipAddress: req.ip,
   });
 
-  res.status(200).json({ success: true, data: { meetingRequest: doc } });
+  res.status(200).json({
+    success: true,
+    data: { meetingRequest: doc, emailSent, emailError },
+  });
 };
 
 export const createMeeting = async (req: Request, res: Response) => {
@@ -547,7 +739,15 @@ export const createEmailLog = async (req: Request, res: Response) => {
       })
     : undefined;
 
-  if (isResendConfigured()) {
+  const ws = await ensureWorkspaceSettings();
+  const emailEnabled =
+    (ws.integrationSettings as { emailConnected?: boolean } | undefined)
+      ?.emailConnected !== false;
+
+  if (!emailEnabled) {
+    deliveryError =
+      "Email delivery is paused in Settings → Integrations. Re-enable Email delivery to send.";
+  } else if (isResendConfigured()) {
     const bannerAttachment = resolvedBannerRegion
       ? loadEmailBannerAttachment(resolvedBannerRegion)
       : null;
@@ -630,7 +830,15 @@ export const retryEmailLog = async (req: Request, res: Response) => {
       ? existing.bannerRegion
       : undefined;
 
-  if (isResendConfigured()) {
+  const ws = await ensureWorkspaceSettings();
+  const emailEnabled =
+    (ws.integrationSettings as { emailConnected?: boolean } | undefined)
+      ?.emailConnected !== false;
+
+  if (!emailEnabled) {
+    deliveryError =
+      "Email delivery is paused in Settings → Integrations. Re-enable Email delivery to send.";
+  } else if (isResendConfigured()) {
     const bannerAttachment = resolvedBannerRegion
       ? loadEmailBannerAttachment(resolvedBannerRegion)
       : null;
@@ -954,7 +1162,7 @@ export const syncSingleMeetingToCalcom = async (req: Request, res: Response) => 
 
   if (requestDoc) {
     if (requestDoc.calcomBookingUid) {
-      res.status(200).json({
+  res.status(200).json({
         success: true,
         data: { alreadySynced: true, meetingRequest: requestDoc },
       });
@@ -995,7 +1203,7 @@ export const syncSingleMeetingToCalcom = async (req: Request, res: Response) => 
       requestDoc.calcomSyncError = calResult.error;
       await requestDoc.save();
     }
-    res.status(200).json({
+  res.status(200).json({
       success: calResult.success,
       data: { meetingRequest: requestDoc, booking: calResult.booking, error: calResult.error },
     });
@@ -1024,7 +1232,7 @@ export const handleCalcomWebhook = async (req: Request, res: Response) => {
   const uid = String(payload.uid || "").trim();
 
   if (!uid) {
-    res.status(200).json({ success: true, ignored: true });
+  res.status(200).json({ success: true, ignored: true });
     return;
   }
 
@@ -1036,7 +1244,7 @@ export const handleCalcomWebhook = async (req: Request, res: Response) => {
         { $set: { status: "Rejected", rejectionReason: "Cancelled via Cal.com" } },
       ),
     ]);
-    res.status(200).json({ success: true, action: "cancelled", uid });
+  res.status(200).json({ success: true, action: "cancelled", uid });
     return;
   }
 
